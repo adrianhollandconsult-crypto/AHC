@@ -3296,6 +3296,19 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
       var p1Doc = document.getElementById("p1-doc").value;
       var p1Eng = document.getElementById("p1-eng").value;
 
+      var photoList = [];
+      getPhotoSlotsConfig().forEach(function (s) {
+        var ph = state.photos[s.key];
+        if (ph && ph.dataUrl) {
+          photoList.push({
+            slotKey: s.key,
+            title: s.title,
+            name: ph.name,
+            dataUrl: ph.dataUrl
+          });
+        }
+      });
+
       var lines = [
         "APLICAȚIE LOC DE MUNCĂ — OLANDA",
         "Contact: " + name + " | Tel: " + phone + " | Locuiește în: " + city + (email ? " | Email: " + email : ""),
@@ -3309,6 +3322,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
       lines.push("Domenii acceptate (" + state.selectedDomains.length + "): " + state.selectedDomains.join(", "));
       lines.push("Început dorit: " + start);
       lines.push("Venit net estimat: ~" + state.estNetWeek + " €/săpt. (~" + state.estNetMonth + " €/lună)");
+      lines.push("Poze atașate (" + photoList.length + "): " + (photoList.length ? photoList.map(function (p) { return p.title + " (" + p.name + ")"; }).join(", ") : "Niciuna"));
       lines.push("Limbi vorbite: " + (state.selectedLangs.length ? state.selectedLangs.join(", ") : t("noneSelected")));
       lines.push("Mesaj: " + msg);
 
@@ -3338,7 +3352,17 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ name: name, phone: phone, city: city, domains: state.selectedDomains, summary: summaryText })
+        body: JSON.stringify({
+          eventType: "application",
+          name: name,
+          phone: phone,
+          city: city,
+          email: email,
+          domains: state.selectedDomains,
+          summary: summaryText,
+          fullText: summaryText,
+          photos: photoList
+        })
       }).then(function () {
         if (submitBtn) submitBtn.disabled = false;
         if (submitStatusEl) submitStatusEl.textContent = "";
