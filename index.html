@@ -703,6 +703,52 @@ textarea { min-height: 90px; resize: vertical; }
   color: var(--accent-ink);
   font-weight: 600;
 }
+.chip.no-eng-chip span {
+  border-color: rgba(21, 128, 61, 0.45);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.chip.no-eng-chip input:checked + span {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #ffffff;
+}
+.chip.eng-req-dimmed {
+  opacity: 0.45;
+}
+
+.no-eng-banner {
+  background: var(--ok-soft);
+  border: 1.5px solid rgba(21, 128, 61, 0.36);
+  border-left: 4px solid var(--ok);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.no-eng-banner-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.no-eng-offers-mini {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 640px) { .no-eng-offers-mini { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.no-eng-offer-pill {
+  background: var(--surface-solid);
+  border: 1px solid rgba(21, 128, 61, 0.28);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+}
+.no-eng-offer-pill strong { display: block; color: var(--ink); font-size: 0.9rem; }
+.no-eng-offer-pill span { color: var(--muted); font-size: 0.8rem; }
 
 .boost {
   background: var(--soft);
@@ -1073,7 +1119,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
             <label for="filter-eng" data-i18n="filterEngLbl">Nivel engleză</label>
             <select id="filter-eng">
               <option value="any">Orice nivel</option>
-              <option value="none">Fără engleză (doar sere / flori)</option>
+              <option value="none">Fără engleză (depozite fructe și legume / sere / flori)</option>
               <option value="basic">Engleză necesară (A1–B1)</option>
               <option value="good">Engleză necesară (B2+)</option>
             </select>
@@ -1264,6 +1310,21 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
                   <button type="button" class="btn ghost small" id="pick-all"></button>
                 </div>
               </div>
+
+              <div class="no-eng-banner" id="no-eng-domains-box" hidden>
+                <div class="no-eng-banner-top">
+                  <div>
+                    <strong style="color:var(--ok);" id="no-eng-banner-title">Ai ales „Deloc” la engleză — mai jos sunt afișate doar ofertele disponibile fără engleză:</strong>
+                    <p class="hint" id="no-eng-banner-sub">Poți aplica la depozite (sortare și ambalare fructe și legume), GTB și Flowers fără cunoașterea limbii engleze.</p>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn small" id="pick-no-eng-btn">Bifează ofertele fără engleză</button>
+                    <button type="button" class="btn small ghost" id="toggle-all-domains-btn" aria-pressed="false">Arată și restul domeniilor</button>
+                  </div>
+                </div>
+                <div class="no-eng-offers-mini" id="no-eng-offers-list"></div>
+              </div>
+
               <fieldset class="chips" aria-describedby="err-domains">
                 <legend class="lbl" id="dom-legend">Selectează domeniile (minim 2) <span class="req">*</span></legend>
                 <div id="domain-chips" class="chips"></div>
@@ -1407,6 +1468,11 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
     var ANTI_SPAM_COOLDOWN_MS = 10 * 60 * 1000;
     var ANTI_SPAM_SESSION_KEY = "ahc_nl_app_sent_v1";
     var ANTI_SPAM_LOCK_KEY = "ahc_nl_app_lock_until_v1";
+    var NO_ENGLISH_DOMAINS = [
+      "Depozit — sortare și ambalare fructe și legume",
+      "GTB",
+      "Flowers"
+    ];
 
     var AGE_TARIFFS_2027 = {
       "21": { pct: 100, rate: 15.29, label: "21 ani și peste (100%)" },
@@ -1550,9 +1616,9 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         fallbackUrl: makeDomainFallbackSvg("Flowers", "Sală de ambalare sau seră de flori", "#be185d", "#ea580c")
       },
       agf: {
-        labelRo: "AGF — ambalarea fructelor și legumelor",
+        labelRo: "Depozit — sortare și ambalare fructe și legume (fără engleză)",
         url: "https://images.pexels.com/photos/8877378/pexels-photo-8877378.jpeg?auto=compress&cs=tinysrgb&w=1200",
-        fallbackUrl: makeDomainFallbackSvg("AGF", "Ambalarea fructelor și legumelor", "#d97706", "#15803d")
+        fallbackUrl: makeDomainFallbackSvg("Depozit Fructe & Legume", "Sortare și ambalare • Fără engleză", "#d97706", "#15803d")
       },
       warehouse: {
         labelRo: "Depozit — logistică, sortare și ambalare",
@@ -1587,6 +1653,26 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
     };
 
     var DEFAULT_OFFERS = [
+      {
+        id: "depozit-fructe-legume",
+        domain: "Depozit — sortare și ambalare fructe și legume",
+        mediaKey: "agf",
+        urgent: true,
+        title: "Depozit — sortare și ambalare fructe și legume (fără engleză)",
+        wage: buildWageString(MIN_WAGE),
+        netEst: buildEstNetString(MIN_WAGE),
+        schedule: "40 ore/săptămână (unele posturi pot avea program diferit)",
+        housing: "159–165 €/săptămână (max. 2 persoane/cameră)",
+        insurance: "39–42 €/săptămână",
+        transport: "Transport asigurat în cadrul muncii (bicicletă sau mașină de serviciu) • Bonus 25 € șoferi",
+        bonuses: "Bonus 25 € șoferi; pot exista și alte bonusuri posibile în funcție de post, ture sau performanță",
+        profiles: ["men", "women", "couples"],
+        english: "none",
+        languageRequired: false,
+        languageNote: "Fără engleză",
+        experience: false,
+        requirements: "Sortarea, verificarea calității și ambalarea fructelor și legumelor în depozit (fără cerință de engleză). Bocanci de protecție cu bombeu metalic (sau 25 € în prima zi)."
+      },
       {
         id: "package-sorter",
         domain: "Package Sorter",
@@ -1626,26 +1712,6 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         languageNote: "Engleză necesară",
         experience: false,
         requirements: "Lucru pe linie de producție, asamblare ușoară, verificare și ambalare produse. Este necesară limba engleză."
-      },
-      {
-        id: "agf",
-        domain: "AGF",
-        mediaKey: "agf",
-        urgent: true,
-        title: "AGF — ambalarea fructelor și legumelor",
-        wage: buildWageString(MIN_WAGE),
-        netEst: buildEstNetString(MIN_WAGE),
-        schedule: "40 ore/săptămână (unele posturi pot avea program diferit)",
-        housing: "159–165 €/săptămână (max. 2 persoane/cameră)",
-        insurance: "39–42 €/săptămână",
-        transport: "Transport asigurat în cadrul muncii (bicicletă sau mașină de serviciu) • Bonus 25 € șoferi",
-        bonuses: "Bonus 25 € șoferi; pot exista și alte bonusuri posibile în funcție de post, ture sau performanță",
-        profiles: ["men", "women", "couples"],
-        english: "basic",
-        languageRequired: true,
-        languageNote: "Engleză necesară",
-        experience: false,
-        requirements: "Ambalarea fructelor și legumelor. Este necesară limba engleză. Bocanci de protecție cu bombeu metalic (sau 25 € în prima zi)."
       },
       {
         id: "flowers",
@@ -1819,7 +1885,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
     var FAQ_ITEMS = [
       { q: "Cum se face plata salariului și care este tariful minim?", a: "Salariul minim este de la 15,29 €/oră brut (21+ ani, 100%), iar plata este săptămânală." },
       { q: "Cum este organizată cazarea (159–165 €), asigurarea medicală (39–42 €) și transportul?", a: "Cazarea este 159–165 €/săptămână (max. 2 persoane/cameră), asigurarea medicală este 39–42 €/săptămână, iar transportul este asigurat în cadrul muncii (bicicletă sau mașină de serviciu), cu bonus 25 € pentru șoferi (la oferte pot exista și alte bonusuri posibile)." },
-      { q: "Unde este necesară engleza și ce reguli se aplică la cupluri?", a: "Engleza este necesară pentru majoritatea ofertelor (inclusiv Package Sorter și Production Worker); fără engleză sunt doar serele (GTB) și posturile de flori (Flowers) fără cerință de engleză. Cuplurile sunt cazați împreună, însă pot lucra în locuri diferite." },
+      { q: "Unde este necesară engleza și ce reguli se aplică la cupluri?", a: "Fără engleză sunt depozitele de sortare și ambalare fructe și legume, serele (GTB) și posturile de flori (Flowers). Pentru celelalte posturi engleza este necesară. Cuplurile sunt cazați împreună, însă pot lucra în locuri diferite." },
       { q: "Ce trebuie să știu despre încălțămintea de protecție, repartizare și grupuri?", a: "Fiecare candidat trebuie să aibă bocanci de protecție cu bombeu metalic (sau poate achita 25 € în prima zi la fața locului). Repartizarea este făcută de coordonatorii din Olanda (nu se poate alege compania sau postul), iar la o aplicație sunt max. 2 persoane (nu angajăm grupuri)." }
     ];
 
@@ -1838,7 +1904,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         hlPayLbl: "Plata salariului",
         hlNet: "Net estimat / săpt. (40h)",
         processItems: [
-          ["1. Alegi ofertele și verifici condițiile", "Vezi Package Sorter, Production Worker, AGF, Flowers, Vlees (Carne), GTB, Depozit, Order Picker, Heftruck și Curățenie."],
+          ["1. Alegi ofertele și verifici condițiile", "Vezi Depozit — sortare și ambalare fructe și legume (fără engleză), Package Sorter, Production Worker, Flowers, Vlees (Carne), GTB, Depozit, Order Picker, Heftruck și Curățenie."],
           ["2. Trimiți formularul cu datele și pozele", "Bifezi minim 2 domenii, completezi 1–2 persoane și atașezi pozele prin încărcare, drag & drop sau Ctrl+V."],
           ["3. Repartizare de coordonatori și confirmare WhatsApp", "Aplicația se salvează imediat, confirmi pe WhatsApp, iar coordonatorii din Olanda stabilesc repartizarea, cazarea și plecarea."]
         ],
@@ -1883,6 +1949,11 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         person2Ph: "Numele și prenumele celei de-a doua persoane",
         sec4: "Domenii în care accepți să lucrezi (minim 2)",
         boostTip: "<strong>Sfat:</strong> Alege <strong>cel puțin 2 domenii</strong>. Repartizarea este făcută de coordonatorii din Olanda, în funcție de posturile disponibile (nu se poate alege compania sau postul).",
+        noEngTitle: "Ai ales „Deloc” la engleză — mai jos sunt afișate ofertele disponibile fără engleză:",
+        noEngSub: "Poți aplica la depozite (sortare și ambalare fructe și legume), GTB și Flowers fără cunoașterea limbii engleze.",
+        pickNoEngBtn: "Bifează ofertele fără engleză",
+        showAllDomainsBtn: "Arată și restul domeniilor",
+        showOnlyNoEngDomainsBtn: "Doar domeniile fără engleză",
         domCount0: "Niciun domeniu bifat — alege minim 2 domenii.",
         domCountN: "{n} {domWord} {bifWord} — {extra}",
         domSing: "domeniu",
@@ -1913,7 +1984,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         langLegend: "Limbi pe care le vorbești",
         lblMsg: 'Mesaj pentru noi <span class="hint">(opțional)</span>',
         phMsg: "Menționează dacă ai permis de conducere (bonus 25 € șoferi), certificat stivuitor, bocanci cu bombeu metalic sau întrebări...",
-        lblConsent: 'Sunt de acord cu prelucrarea datelor cu caracter personal, inclusiv a pozelor atașate, pentru evaluarea aplicației și contactarea mea în legătură cu locuri de muncă în Olanda. Dacă aplic și pentru a doua persoană, am acordul acesteia. <span class="req">*</span>',
+        lblConsent: 'Sunt de acord cu prelucrarea datelor cu caracter personal, inclusiv a pozelor atașate, pentru evaluarea aplicației și contactarea mea în legătură cu locuri de muncă în Olanda. Dacă aplic și pentru alte persoane, am acordul acesteia. <span class="req">*</span>',
         btnSubmit: "Trimite aplicația",
         submitting: "Se comprimă și se trimit datele și pozele...",
         submitErr: "Vă mulțumim pentru aplicare! Revenim operativ când avem un răspuns de la angajator; puteți trimite direct pe WhatsApp.",
@@ -1945,7 +2016,18 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         pFullBodyD: "Clar, din față, de la cap până la picioare.",
         pIdDoc: "Poză cu actul",
         pIdDocD: "Paginile cu date și fotografie lizibile.",
-        domains: ["Package Sorter", "Production Worker", "AGF", "Flowers", "Vlees (Carne)", "GTB", "Depozit", "Order Picker", "Heftruck", "Curățenie"],
+        domains: [
+          "Depozit — sortare și ambalare fructe și legume",
+          "Package Sorter",
+          "Production Worker",
+          "Flowers",
+          "Vlees (Carne)",
+          "GTB",
+          "Depozit",
+          "Order Picker",
+          "Heftruck",
+          "Curățenie"
+        ],
         langs: ["Română", "Engleză", "Rusă", "Ucraineană", "Olandeză", "Poloneză", "Germană"],
         noneSelected: "Niciuna menționată"
       },
@@ -1963,7 +2045,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         hlPayLbl: "Salary payout",
         hlNet: "Est. net / wk (40h)",
         processItems: [
-          ["1. Browse offers and check conditions", "See Package Sorter, Production Worker, AGF, Flowers, Vlees (Meat), GTB, Warehouse, Order Picker, Heftruck and Cleaning."],
+          ["1. Browse offers and check conditions", "See Warehouse — sorting and packing fruit & vegetables (no English), Package Sorter, Production Worker, Flowers, Vlees, GTB, Warehouse, Order Picker, Heftruck and Cleaning."],
           ["2. Submit the form with details and photos", "Select at least 2 domains, fill in 1–2 people and attach photos via upload, drag & drop or Ctrl+V."],
           ["3. Coordinator allocation & WhatsApp confirmation", "Your application is saved right away, confirmed via WhatsApp, and coordinators in the Netherlands arrange placement and housing."]
         ],
@@ -2008,6 +2090,11 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         person2Ph: "Full name of the second person",
         sec4: "Domains you accept to work in (min. 2)",
         boostTip: "<strong>Tip:</strong> Choose <strong>at least 2 domains</strong>. Placement is arranged by coordinators in the Netherlands based on open positions.",
+        noEngTitle: "You selected \"None\" for English — offers available without English are shown below:",
+        noEngSub: "You can apply for fruit & vegetable sorting/packing warehouses, GTB and Flowers without English.",
+        pickNoEngBtn: "Select no-English offers",
+        showAllDomainsBtn: "Show other domains too",
+        showOnlyNoEngDomainsBtn: "Only no-English domains",
         domCount0: "No domain selected — choose at least 2 domains.",
         domCountN: "{n} {domWord} {bifWord} — {extra}",
         domSing: "domain",
@@ -2070,7 +2157,18 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         pFullBodyD: "Clear, front view, head to toe.",
         pIdDoc: "ID document photo",
         pIdDocD: "Readable pages with details and photo.",
-        domains: ["Package Sorter", "Production Worker", "AGF", "Flowers", "Vlees (Carne)", "GTB", "Depozit", "Order Picker", "Heftruck", "Curățenie"],
+        domains: [
+          "Depozit — sortare și ambalare fructe și legume",
+          "Package Sorter",
+          "Production Worker",
+          "Flowers",
+          "Vlees (Carne)",
+          "GTB",
+          "Depozit",
+          "Order Picker",
+          "Heftruck",
+          "Curățenie"
+        ],
         langs: ["Romanian", "English", "Russian", "Ukrainian", "Dutch", "Polish", "German"],
         noneSelected: "None mentioned"
       },
@@ -2088,7 +2186,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         hlPayLbl: "Выплата зарплаты",
         hlNet: "Примерно нетто / нед. (40ч)",
         processItems: [
-          ["1. Выбираете вакансии и проверяете условия", "Смотрите Package Sorter, Production Worker, AGF, Flowers, Vlees, GTB, Склад, Order Picker, Heftruck и Уборку."],
+          ["1. Выбираете вакансии и проверяете условия", "Смотрите Склад — сортировка и упаковка фруктов и овощей (без английского), Package Sorter, Production Worker, Flowers, Vlees, GTB, Склад, Order Picker, Heftruck и Уборку."],
           ["2. Отправляете анкету с данными и фото", "Отмечаете минимум 2 сферы, заполняете 1–2 человек и прикрепляете фото через загрузку, перетаскивание или Ctrl+V."],
           ["3. Распределение координаторами и WhatsApp", "Заявка сохраняется сразу, подтверждается в WhatsApp, а координаторы в Нидерландах распределяют по объектам и жилью."]
         ],
@@ -2133,6 +2231,11 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         person2Ph: "Имя и фамилия второго человека",
         sec4: "Сферы, в которых готовы работать (мин. 2)",
         boostTip: "<strong>Совет:</strong> Выберите <strong>не менее 2 сфер</strong>. Распределение выполняют координаторы в Нидерландах по актуальным местам.",
+        noEngTitle: "Вы указали «Нет» для английского — ниже показаны вакансии без знания английского:",
+        noEngSub: "Без знания английского подходят склады сортировки и упаковки фруктов/овощей, GTB и Flowers.",
+        pickNoEngBtn: "Отметить сферы без английского",
+        showAllDomainsBtn: "Показать остальные сферы",
+        showOnlyNoEngDomainsBtn: "Только сферы без английского",
         domCount0: "Сферы не выбраны — отметьте минимум 2 сферы.",
         domCountN: "{n} {domWord} {bifWord} — {extra}",
         domSing: "сфера",
@@ -2176,7 +2279,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         errName: "Введите имя и фамилию.",
         errPhone: "Введите корректный номер телефона (с кодом страны, напр. +31 6 1234 5678).",
         errCity: "Введите город и страну проживания.",
-        errEmail: "Похоже, email указан некорректно.",
+        errEmail: "Похоже, email указан некоректно.",
         errAge: "Укажите возраст (от 18 до 75 лет).",
         errDoc: "Выберите документ удостоверения личности.",
         errEng: "Выберите уровень английского.",
@@ -2195,7 +2298,18 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         pFullBodyD: "Чётко, спереди, с головы до ног.",
         pIdDoc: "Фото документа",
         pIdDocD: "Читаемые страницы с данными и фото.",
-        domains: ["Package Sorter", "Production Worker", "AGF", "Flowers", "Vlees (Carne)", "GTB", "Depozit", "Order Picker", "Heftruck", "Curățenie"],
+        domains: [
+          "Depozit — sortare și ambalare fructe și legume",
+          "Package Sorter",
+          "Production Worker",
+          "Flowers",
+          "Vlees (Carne)",
+          "GTB",
+          "Depozit",
+          "Order Picker",
+          "Heftruck",
+          "Curățenie"
+        ],
         langs: ["Румынский", "Английский", "Русский", "Украинский", "Нидерландский", "Польский", "Немецкий"],
         noneSelected: "Не указано"
       },
@@ -2213,7 +2327,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         hlPayLbl: "Uitbetaling loon",
         hlNet: "Geschat netto / wk (40u)",
         processItems: [
-          ["1. Bekijk vacatures en voorwaarden", "Bekijk Package Sorter, Production Worker, AGF, Flowers, Vlees, GTB, Magazijn, Order Picker, Heftruck en Schoonmaak."],
+          ["1. Bekijk vacatures en voorwaarden", "Bekijk Magazijn — sorteren en verpakken van groenten en fruit (zonder Engels), Package Sorter, Production Worker, Flowers, Vlees, GTB, Magazijn, Order Picker, Heftruck en Schoonmaak."],
           ["2. Verstuur het formulier met gegevens en foto's", "Kies minimaal 2 sectoren, vul 1–2 personen in en voeg foto's toe via upload, slepen of Ctrl+V."],
           ["3. Indeling door coördinatoren & WhatsApp", "Uw aanmelding wordt direct opgeslagen, bevestigd via WhatsApp en coördinatoren in Nederland regelen de indeling."]
         ],
@@ -2258,6 +2372,11 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         person2Ph: "Voor- en achternaam van de tweede persoon",
         sec4: "Sectoren waarin u wilt werken (min. 2)",
         boostTip: "<strong>Tip:</strong> Kies <strong>minstens 2 sectoren</strong>. De indeling gebeurt door coördinatoren in Nederland op basis van beschikbare plekken.",
+        noEngTitle: "U heeft \"Geen\" gekozen voor Engels — vacatures zonder Engels staan hieronder:",
+        noEngSub: "U kunt zich aanmelden voor groenten- en fruitmagazijnen, GTB en Flowers zonder Engels.",
+        pickNoEngBtn: "Kies vacatures zonder Engels",
+        showAllDomainsBtn: "Toon ook overige sectoren",
+        showOnlyNoEngDomainsBtn: "Alleen sectoren zonder Engels",
         domCount0: "Geen sector gekozen — kies minimaal 2 sectoren.",
         domCountN: "{n} {domWord} {bifWord} — {extra}",
         domSing: "sector",
@@ -2319,8 +2438,19 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         pFullBody: "Foto ten voeten uit",
         pFullBodyD: "Duidelijk, van voren, van top tot teen.",
         pIdDoc: "Foto van document",
-        pIdDocD: "Leesbare pagina's met gegevens en foto.",
-        domains: ["Package Sorter", "Production Worker", "AGF", "Flowers", "Vlees (Carne)", "GTB", "Depozit", "Order Picker", "Heftruck", "Curățenie"],
+        pIdDocD: "Leesbare pagina's met gegevens en фото.",
+        domains: [
+          "Depozit — sortare și ambalare fructe și legume",
+          "Package Sorter",
+          "Production Worker",
+          "Flowers",
+          "Vlees (Carne)",
+          "GTB",
+          "Depozit",
+          "Order Picker",
+          "Heftruck",
+          "Curățenie"
+        ],
         langs: ["Roemeens", "Engels", "Russisch", "Oekraïens", "Nederlands", "Pools", "Duits"],
         noneSelected: "Geen opgegeven"
       },
@@ -2330,15 +2460,15 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         themeDark: "🌙 Темна",
         navOffers: "Вакансії",
         navApply: "Анкета",
-        eyebrow: "Офіційний контракт, житло надається, робочий транспорт включено",
+        eyebrow: "Офіційний контракт, житло надається, робочий транспорт включён",
         heroTitle: "Працюйте легально в Нідерландах",
-        heroLead: "Зарплата від 15,29 €/год брутто, щотижневі виплати, житло 159–165 €/тиж. (макс. 2 особи/кімната), медстраховка 39–42 €/тиж., робочий транспорт включено та бонус 25 € водіям.",
+        heroLead: "Зарплата від 15,29 €/год брутто, щотижневі виплати, житло 159–165 €/тиж. (макс. 2 особи/кімната), медстраховка 39–42 €/тиж., робочий транспорт включён та бонус 25 € водіям.",
         hlWage: "Брутто / година",
         hlPayVal: "Щотижня",
         hlPayLbl: "Виплата зарплати",
         hlNet: "Орієнтовно нетто / тиж. (40г)",
         processItems: [
-          ["1. Обираєте вакансії та перевіряєте умови", "Перегляньте Package Sorter, Production Worker, AGF, Flowers, Vlees, GTB, Склад, Order Picker, Heftruck та Прибирання."],
+          ["1. Обираєте вакансії та перевіряєте умови", "Перегляньте Склад — сортування та пакування фруктів і овочів (без англійської), Package Sorter, Production Worker, Flowers, Vlees, GTB, Склад, Order Picker, Heftruck та Прибирання."],
           ["2. Надсилаєте анкету з даними та фото", "Позначаєте мінімум 2 сфери, заповнюєте 1–2 осіб та додаєте фото через завантаження, перетягування або Ctrl+V."],
           ["3. Розподіл координаторами та WhatsApp", "Заявка зберігається одразу, підтверджується у WhatsApp, а координатори в Нідерландах розподіляють по об'єктах і житлу."]
         ],
@@ -2383,6 +2513,11 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         person2Ph: "Ім'я та прізвище другої особи",
         sec4: "Сфери, у яких готові працювати (мін. 2)",
         boostTip: "<strong>Порада:</strong> Оберіть <strong>щонайменше 2 сфери</strong>. Розподіл виконують координатори в Нідерландах за наявними місцями.",
+        noEngTitle: "Ви вказали «Немає» для англійської — нижче показано вакансії без знання англійської:",
+        noEngSub: "Без знання англійської підходять склади сортування та пакування фруктів/овочів, GTB та Flowers.",
+        pickNoEngBtn: "Обрати сфери без англійської",
+        showAllDomainsBtn: "Показати інші сфери",
+        showOnlyNoEngDomainsBtn: "Лише сфери без англійської",
         domCount0: "Сфери не обрано — позначте мінімум 2 сфери.",
         domCountN: "{n} {domWord} {bifWord} — {extra}",
         domSing: "сфера",
@@ -2445,7 +2580,18 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         pFullBodyD: "Чітко, спереду, з голови до ніг.",
         pIdDoc: "Фото документа",
         pIdDocD: "Читабельні сторінки з даними та фото.",
-        domains: ["Package Sorter", "Production Worker", "AGF", "Flowers", "Vlees (Carne)", "GTB", "Depozit", "Order Picker", "Heftruck", "Curățenie"],
+        domains: [
+          "Depozit — sortare și ambalare fructe și legume",
+          "Package Sorter",
+          "Production Worker",
+          "Flowers",
+          "Vlees (Carne)",
+          "GTB",
+          "Depozit",
+          "Order Picker",
+          "Heftruck",
+          "Curățenie"
+        ],
         langs: ["Румунська", "Англійська", "Російська", "Українська", "Нідерландська", "Польська", "Німецька"],
         noneSelected: "Не вказано"
       }
@@ -2475,7 +2621,8 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
       estNetWeek: 413,
       estNetMonth: 1788,
       calcNoteApplied: "",
-      submittingInProgress: false
+      submittingInProgress: false,
+      showAllDomainsDespiteNoEng: false
     };
 
     var STORAGE_OFFERS = "ahc_nl_offers_v1";
@@ -2500,7 +2647,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
     }
 
     var offersData = readJson(STORAGE_OFFERS, DEFAULT_OFFERS).map(normalizeOfferWageAndRates);
-    ["package-sorter", "production-worker"].forEach(function (reqId) {
+    ["depozit-fructe-legume", "package-sorter", "production-worker"].forEach(function (reqId) {
       var exists = offersData.some(function (it) { return it.id === reqId; });
       if (!exists) {
         var tpl = DEFAULT_OFFERS.find(function (d) { return d.id === reqId; });
@@ -2567,6 +2714,18 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         .replace(/"/g, "&quot;");
     }
 
+    function isNoEnglishLevelSelected() {
+      var p1EngEl = document.getElementById("p1-eng");
+      var p2EngEl = document.getElementById("p2-eng");
+      var cnt = parseInt((document.getElementById("count") && document.getElementById("count").value) || "1", 10) || 1;
+      var noneLabels = ["Deloc", "None", "Нет", "Geen", "Немає"];
+      var v1 = p1EngEl ? String(p1EngEl.value || "").trim() : "";
+      var v2 = (cnt === 2 && p2EngEl) ? String(p2EngEl.value || "").trim() : "";
+      var p1NoEng = noneLabels.indexOf(v1) !== -1;
+      var p2NoEng = cnt === 2 && noneLabels.indexOf(v2) !== -1;
+      return p1NoEng || p2NoEng;
+    }
+
     function setCornerDrawerOpen(open) {
       var drawer = document.getElementById("corner-drawer");
       var btn = document.getElementById("hamburger-btn");
@@ -2595,7 +2754,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         else if (dom.indexOf("production") !== -1) key = "production";
         else if (dom.indexOf("gtb") !== -1 || dom.indexOf("ser") !== -1) key = "greenhouse";
         else if (dom.indexOf("flow") !== -1 || dom.indexOf("flor") !== -1) key = "flowers";
-        else if (dom.indexOf("agf") !== -1) key = "agf";
+        else if (dom.indexOf("fruct") !== -1 || dom.indexOf("legum") !== -1 || dom.indexOf("agf") !== -1) key = "agf";
         else if (dom.indexOf("vlees") !== -1 || dom.indexOf("carn") !== -1) key = "meat";
         else if (dom.indexOf("picker") !== -1) key = "picker";
         else if (dom.indexOf("hef") !== -1 || dom.indexOf("stiv") !== -1) key = "forklift";
@@ -2773,6 +2932,9 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
       document.getElementById("lbl-email").innerHTML = t("lblEmail");
       document.getElementById("email").placeholder = t("phEmail");
       document.getElementById("boost-tip").innerHTML = t("boostTip");
+      document.getElementById("no-eng-banner-title").textContent = t("noEngTitle");
+      document.getElementById("no-eng-banner-sub").textContent = t("noEngSub");
+      document.getElementById("pick-no-eng-btn").textContent = t("pickNoEngBtn");
       document.getElementById("dom-legend").innerHTML = t("domLegend");
       document.getElementById("sec5-title").innerHTML = t("sec5Title");
       document.getElementById("photo-hint").innerHTML = t("photoHint");
@@ -3041,9 +3203,40 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
 
     function renderDomains() {
       var allDomains = t("domains");
-      document.getElementById("domain-chips").innerHTML = allDomains.map(function (d) {
+      var noEngActive = isNoEnglishLevelSelected();
+      var boxEl = document.getElementById("no-eng-domains-box");
+      var miniListEl = document.getElementById("no-eng-offers-list");
+      var toggleBtn = document.getElementById("toggle-all-domains-btn");
+
+      if (boxEl) boxEl.hidden = !noEngActive;
+
+      if (noEngActive && miniListEl) {
+        var noEngOffers = offersData.filter(function (o) {
+          return o.english === "none" || o.languageRequired === false || NO_ENGLISH_DOMAINS.indexOf(o.domain) !== -1;
+        });
+        miniListEl.innerHTML = noEngOffers.map(function (o) {
+          var norm = normalizeOfferWageAndRates(o);
+          return '<div class="no-eng-offer-pill">' +
+            "<strong>" + esc(norm.title) + "</strong>" +
+            "<span>" + esc(norm.wage) + " • " + esc(norm.languageNote || "Fără engleză") + "</span>" +
+          "</div>";
+        }).join("");
+      }
+
+      if (toggleBtn) {
+        toggleBtn.setAttribute("aria-pressed", state.showAllDomainsDespiteNoEng ? "true" : "false");
+        toggleBtn.textContent = state.showAllDomainsDespiteNoEng ? t("showOnlyNoEngDomainsBtn") : t("showAllDomainsBtn");
+      }
+
+      var domainsToShow = (noEngActive && !state.showAllDomainsDespiteNoEng)
+        ? allDomains.filter(function (d) { return NO_ENGLISH_DOMAINS.indexOf(d) !== -1; })
+        : allDomains;
+
+      document.getElementById("domain-chips").innerHTML = domainsToShow.map(function (d) {
         var checked = state.selectedDomains.indexOf(d) !== -1 ? " checked" : "";
-        return '<label class="chip"><input type="checkbox" name="domain" value="' + esc(d) + '"' + checked + "><span>" + esc(d) + "</span></label>";
+        var isNoEng = NO_ENGLISH_DOMAINS.indexOf(d) !== -1;
+        var extraCls = isNoEng ? " no-eng-chip" : (noEngActive ? " eng-req-dimmed" : "");
+        return '<label class="chip' + extraCls + '"><input type="checkbox" name="domain" value="' + esc(d) + '"' + checked + "><span>" + esc(d) + (isNoEng ? " ✓" : "") + "</span></label>";
       }).join("");
 
       var n = state.selectedDomains.length;
@@ -3059,7 +3252,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
           extra: extra
         });
       }
-      document.getElementById("pick-all").textContent = n === allDomains.length ? t("unpickAll") : t("pickAll");
+      document.getElementById("pick-all").textContent = n === domainsToShow.length ? t("unpickAll") : t("pickAll");
     }
 
     function renderLangs() {
@@ -3324,8 +3517,8 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
           '<div class="admin-card" id="admin-offer-editor">' +
             "<strong>" + (editingOffer ? "Editează oferta selectată" : "Adaugă ofertă nouă") + "</strong>" +
             '<div class="row two">' +
-              '<div class="field"><label for="adm-off-title">Titlu ofertă</label><input type="text" id="adm-off-title" value="' + esc(editingOffer ? editingOffer.title : "") + '" placeholder="Ex: Package Sorter / Production Worker"></div>' +
-              '<div class="field"><label for="adm-off-domain">Domeniu</label><input type="text" id="adm-off-domain" value="' + esc(editingOffer ? editingOffer.domain : "") + '" placeholder="Ex: GTB / Flowers / AGF / Depozit"></div>' +
+              '<div class="field"><label for="adm-off-title">Titlu ofertă</label><input type="text" id="adm-off-title" value="' + esc(editingOffer ? editingOffer.title : "") + '" placeholder="Ex: Depozit — sortare și ambalare fructe și legume"></div>' +
+              '<div class="field"><label for="adm-off-domain">Domeniu</label><input type="text" id="adm-off-domain" value="' + esc(editingOffer ? editingOffer.domain : "") + '" placeholder="Ex: Depozit — sortare și ambalare fructe și legume"></div>' +
             "</div>" +
             '<div class="row two">' +
               '<div class="field"><label for="adm-off-wage">Salariu (min. 15,29 €/oră)</label><input type="text" id="adm-off-wage" value="' + esc(editingOffer ? editingOffer.wage : buildWageString(MIN_WAGE)) + '"></div>' +
@@ -3610,9 +3803,33 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         return;
       }
 
+      if (target.id === "pick-no-eng-btn") {
+        NO_ENGLISH_DOMAINS.forEach(function (d) {
+          if (state.selectedDomains.indexOf(d) === -1) state.selectedDomains.push(d);
+        });
+        renderDomains();
+        updateProgress();
+        showToast("✓ Ofertele fără engleză au fost bifate");
+        return;
+      }
+
+      if (target.id === "toggle-all-domains-btn") {
+        state.showAllDomainsDespiteNoEng = !state.showAllDomainsDespiteNoEng;
+        renderDomains();
+        updateProgress();
+        return;
+      }
+
       if (target.id === "pick-all") {
-        var allD = t("domains");
-        state.selectedDomains = state.selectedDomains.length === allD.length ? [] : allD.slice();
+        var visibleDomains = Array.prototype.slice.call(document.querySelectorAll('#domain-chips input[name="domain"]')).map(function (inp) { return inp.value; });
+        var allVisibleSelected = visibleDomains.length > 0 && visibleDomains.every(function (d) { return state.selectedDomains.indexOf(d) !== -1; });
+        if (allVisibleSelected) {
+          state.selectedDomains = state.selectedDomains.filter(function (d) { return visibleDomains.indexOf(d) === -1; });
+        } else {
+          visibleDomains.forEach(function (d) {
+            if (state.selectedDomains.indexOf(d) === -1) state.selectedDomains.push(d);
+          });
+        }
         renderDomains();
         updateProgress();
         return;
@@ -3663,7 +3880,15 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         }
         return;
       }
-      if (target.id === "count") { renderPersonBlocks(); return; }
+      if (target.id === "count") { renderPersonBlocks(); renderDomains(); return; }
+      if (target.id === "p1-eng" || target.id === "p2-eng") {
+        if (!isNoEnglishLevelSelected()) {
+          state.showAllDomainsDespiteNoEng = false;
+        }
+        renderDomains();
+        updateProgress();
+        return;
+      }
       if (target.id === "filter-eng") { state.engFilter = target.value; renderOffers(); return; }
       if (target.id === "calc-age" || target.id === "calc-persons" || target.id === "calc-good-eng" || target.id === "calc-housing-val" || target.id === "calc-ins-val" || target.id === "calc-tax-pct") {
         updatePayEstimator();
