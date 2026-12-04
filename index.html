@@ -1,827 +1,13 @@
 <!doctype html>
-<html lang="ro" data-theme="light"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
-        window.__firebase_config = firebaseConfig;
-        window.__initial_auth_token = initialAuthToken;
-        window.__app_id = appId;
-            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMTYyNTk0OTExODQwNTA5MjUwMCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzRiODRjYzMwODQ0MTAwMjJfaW5kZXguaHRtbC0xODgifSwiZXhwIjoxNzk2Mzg0MjU2LCJpYXQiOjE3OTYzODA2NTYsImFsZyI6IlJTMjU2In0.KMsrZYPPTF_qBsBRlwf8E2WjpgIFFWppLBafEixQMgepebQESGJfBOve3qpt-QemXtXAi4hZhTKXtnoWWLVIRUF1E9EpBgljrPq5VF6iQmHOJpGr3UA4EIhq8tIgBJszBDvqOOlupn847fu1nzQqwNBuPv6zc_4c3vLgRWrZ32TCqD8BoVpdCJvfKddedIy9BOU1jqSPHHdH5flITKaafSSoC6ZG1epjB8iTgUp9wWiuatkYaE3-ARsIAS2fUT3yyv9gDbtWe7nf6yEz-Oms6cZOvRQD-9uiTNWj2e3vZus7Bga5qN1joZvQkNUTeIJfOS9p1iV4V4i8DtooLFuxkg","c_4b84cc3084410022_index.html-188")</script><script data-bard-client-injected="true">
-  document.addEventListener('input', (event) => {
-    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
-      const clonedDoc = document.cloneNode(true);
-      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      injectedScripts.forEach(el => el.remove());
-      window.parent.postMessage({
-        type: 'inlineEdit',
-        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-      }, '*');
-    }
-  });
-</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const SCROLL_KEYS = new Set([
-    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
-  ]);
-  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
-
-  function isTextEntryTarget(target) {
-    if (!target) return false;
-    const tagName = target.tagName;
-    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
-        tagName === 'SELECT' || target.isContentEditable === true;
-  }
-
-  // An element absorbs the key only if it both overflows on the axis being
-  // scrolled and is configured to scroll on that axis. The cheap dimension
-  // test runs first because getComputedStyle forces a style recalc, and this
-  // runs on every keypress. Each axis is read from its own longhand: the
-  // 'overflow' shorthand serializes as two values when the axes differ, which
-  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
-  function canScroll(node, horizontal) {
-    const overflows = horizontal ? node.scrollWidth > node.clientWidth
-                                 : node.scrollHeight > node.clientHeight;
-    if (!overflows) return false;
-    const style = window.getComputedStyle(node);
-    const overflow = horizontal ? style.overflowX : style.overflowY;
-    return overflow === 'auto' || overflow === 'scroll';
-  }
-
-  // Walks up from the event target so nested scrollers keep their behavior.
-  // <body> is included because pages that pin the root height make it the
-  // scroll container.
-  function hasScrollableAncestor(target, horizontal) {
-    let node = target;
-    while (node && node !== document.documentElement) {
-      if (canScroll(node, horizontal)) return true;
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  function rootCanScroll(horizontal) {
-    const scroller = document.scrollingElement || document.documentElement;
-    if (!scroller) return false;
-    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
-    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
-                      : scroller.scrollHeight > window.innerHeight + 1;
-  }
-
-  window.addEventListener('keydown', function(event) {
-    if (!SCROLL_KEYS.has(event.key)) return;
-    if (event.defaultPrevented) return;
-    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
-    // reserved for shortcuts, so none of them are scroll intent.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-
-    const target = event.target;
-    if (isTextEntryTarget(target)) return;
-
-    // Anything that can still absorb the scroll gets to keep it.
-    const horizontal = HORIZONTAL_KEYS.has(event.key);
-    if (rootCanScroll(horizontal)) return;
-    if (hasScrollableAncestor(target, horizontal)) return;
-
-    event.preventDefault();
-  }, {capture: true, passive: false});
-})();</script><script data-bard-client-injected="true">(function() {
-  // Ensure this script is executed only once
-  if (window.firebaseAuthBridgeScriptLoaded) {
-    return;
-  }
-  window.firebaseAuthBridgeScriptLoaded = true;
-
-  let nextTokenPromiseId = 0;
-
-  // Stores { resolve, reject } for ongoing token requests
-  const pendingTokenPromises = {};
-
-  // Listen for messages from the Host Application
-  window.addEventListener('message', function(event) {
-
-    const messageData = event.data;
-
-  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
-      const { success, token, error, promiseId } = messageData ?? {};
-      if (pendingTokenPromises[promiseId]) {
-        if (success) {
-          pendingTokenPromises[promiseId].resolve(token);
-        } else {
-          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
-        }
-        delete pendingTokenPromises[promiseId];
-      }
-    }
-  });
-
-  // Expose a function for the Generated App to request a new Firebase token
-  window.requestNewFirebaseToken = function() {
-    const currentPromiseId = nextTokenPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingTokenPromises[currentPromiseId] = { resolve, reject };
-    });
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({
-        type: 'REQUEST_NEW_FIREBASE_TOKEN',
-        promiseId: currentPromiseId
-      }, '*');
-    } else {
-      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
-      delete pendingTokenPromises[currentPromiseId];
-    }
-    return promise;
-  };
-})();</script><script data-bard-client-injected="true">
-let realOriginalGetUserMedia = null;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-}
-
-(function() {
-  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
-    try {
-      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
-        get: function() {
-          return undefined; // Or throw an error
-        },
-        configurable: false
-      });
-    } catch (error) {
-      console.error("Error defining prototype getter:", error);
-    }
-  }
-})();
-
-(function() {
-  const pendingMediaResolvers = {};
-  let nextMediaPromiseId = 0;
-
-  function requestMediaPermissions(constraints) {
-    const mediaPromiseId = nextMediaPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingMediaResolvers[mediaPromiseId] = (granted) => {
-        delete pendingMediaResolvers[mediaPromiseId];
-        resolve(granted);
-      };
-    });
-
-    window.parent.postMessage({
-      type: 'requestMediaPermission',
-      constraints: constraints,
-      promiseId: mediaPromiseId,
-    }, '*');
-
-    return promise;
-  }
-
-  let originalGetUserMedia = realOriginalGetUserMedia;
-
-  function interceptGetUserMedia() {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        value: function(constraints) {
-          return requestMediaPermissions(constraints).then((granted) => {
-            if (granted) {
-              if (originalGetUserMedia) {
-                return originalGetUserMedia(constraints);
-              } else {
-                throw new Error("Original getUserMedia not available.");
-              }
-            } else {
-              throw new DOMException('Permission denied', 'NotAllowedError');
-            }
-          });
-        },
-        writable: false,
-        configurable: false
-      });
-    }
-  }
-
-  interceptGetUserMedia();
-
-  const observer = new MutationObserver(function(mutationsList, observer) {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'childList' && mutation.addedNodes) {
-        mutation.addedNodes.forEach(node => {
-          if (node === navigator.mediaDevices) {
-            interceptGetUserMedia();
-          }
-        });
-      }
-    }
-  });
-
-  function interceptSpeechRecognition() {
-    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-      return;
-    }
-
-    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const SpeechRecognitionWrapper = function(...args) {
-      const recognizer = new OriginalSpeechRecognition(...args);
-      const originalStart = recognizer.start.bind(recognizer);
-
-      recognizer.start = function() {
-        requestMediaPermissions({ audio: true }).then(granted => {
-          if (granted) {
-            originalStart();
-          } else {
-            const errorEvent = new SpeechRecognitionErrorEvent('error');
-            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
-            recognizer.dispatchEvent(errorEvent);
-          }
-        });
-      };
-
-      return recognizer;
-    };
-
-    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
-    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
-
-    if (window.SpeechRecognition) {
-      window.SpeechRecognition = SpeechRecognitionWrapper;
-    }
-    if (window.webkitSpeechRecognition) {
-      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
-    }
-  }
-
-  interceptSpeechRecognition();
-
-  window.addEventListener('message', function(event) {
-    if (event.data) {
-      if (event.data.type === 'resolveMediaPermission') {
-        const { promiseId, granted } = event.data;
-        if (pendingMediaResolvers[promiseId]) {
-          pendingMediaResolvers[promiseId](granted);
-        }
-      }
-    }
-  });
-
-})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
-function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
-
- Copyright The Closure Library Authors.
- SPDX-License-Identifier: Apache-2.0
-*/
-function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
-let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
-null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
-G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
-16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
-(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
-(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
-url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
-</script><script data-bard-client-injected="true">((function(modelInformation) {
-  const originalFetch = window.fetch;
-  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
-  let googleLlmBaseApiUrls = [
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
-  ];
-  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-    );
-  });
-  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-
-  const pendingFetchResolvers = {};
-  let nextPromiseId = 0;
-
-  function handleStringInput(input, optionsArgument) {
-    const actualUrl = input;
-    const fetchCallArgs = [actualUrl, optionsArgument];
-    const effectiveOptions = optionsArgument || {};
-    const bodyForApiKeyCheck = effectiveOptions.body;
-    const bodyForPostMessage = effectiveOptions.body;
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  function handleRequestInput(input, optionsArgument) {
-    const actualUrl = input.url;
-    const fetchCallArgs = [input, optionsArgument];
-    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (optionsArgument) {
-      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
-      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
-      if ('body' in optionsArgument) {
-        bodyForApiKeyCheck = optionsArgument.body;
-        bodyForPostMessage = optionsArgument.body;
-      } else {
-        bodyForApiKeyCheck = undefined;
-        bodyForPostMessage = input.body;
-      }
-    } else {
-      bodyForApiKeyCheck = undefined;
-      bodyForPostMessage = input.body;
-    }
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  window.fetch = function(input, optionsArgument) {
-    let actualUrl;
-    let fetchCallArgs;
-    let effectiveOptions = {};
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (typeof input === 'string') {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
-    } else if (input instanceof Request) {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
-    } else {
-      return originalFetch.apply(window, [input, optionsArgument]);
-    }
-
-    effectiveOptions.method = effectiveOptions.method || 'GET';
-    if (!effectiveOptions.headers) {
-      effectiveOptions.headers = new Headers();
-    }
-
-
-    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
-      let apiKeyIsNull = true;
-
-      const regex = new RegExp("models/([^:]+)");
-      const modelNameMatch = actualUrl.match(regex);
-      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
-
-
-      try {
-        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
-        const apiKeyParam = urlObject.searchParams.get('key');
-        if (apiKeyParam) {
-          apiKeyIsNull = false;
-        }
-      } catch (e) {
-        // Continue checks even if URL parsing fails
-      }
-
-      if (apiKeyIsNull && effectiveOptions.headers) {
-        const h = new Headers(effectiveOptions.headers);
-        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
-        if (apiKeyHeaderValue) {
-          apiKeyIsNull = false;
-          return originalFetch.apply(window, fetchCallArgs);
-        }
-      }
-
-      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
-        try {
-          const bodyData = JSON.parse(bodyForApiKeyCheck);
-          if (bodyData && bodyData.apiKey) {
-            apiKeyIsNull = false;
-            return originalFetch.apply(window, fetchCallArgs);
-          }
-        } catch (e) {
-          // Ignore JSON parsing errors
-        }
-      }
-
-      if(apiKeyIsNull) {
-        const promiseId = nextPromiseId++;
-        const promise = new Promise((resolve) => {
-          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
-            delete pendingFetchResolvers[promiseId];
-            resolve(resolvedResponse);
-          };
-        });
-
-        let serializedBodyForPostMessage;
-        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
-            serializedBodyForPostMessage = bodyForPostMessage;
-        } else if (bodyForPostMessage instanceof ReadableStream) {
-            serializedBodyForPostMessage = null;
-        } else {
-            try {
-                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
-            } catch (e) {
-                serializedBodyForPostMessage = null;
-            }
-        }
-
-        const messageOptions = {
-            method: effectiveOptions.method,
-            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
-            body: serializedBodyForPostMessage
-        };
-
-        window.parent.postMessage({
-          type: 'requestFetch',
-          url: actualUrl,
-          modelName: modelName,
-          options: messageOptions,
-          promiseId: promiseId,
-        }, '*');
-
-        return promise;
-      }
-      return originalFetch.apply(window, fetchCallArgs);
-    }
-    return originalFetch.apply(window, fetchCallArgs);
-  };
-
-  window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'resolveFetch') {
-      const { promiseId, response } = event.data;
-      if (pendingFetchResolvers[promiseId]) {
-        try {
-          const reconstructedResponse = new Response(response.body, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: new Headers(response.headers),
-          });
-          pendingFetchResolvers[promiseId](reconstructedResponse);
-        } catch (error) {
-          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
-        }
-      }
-    }
-  });
-
-}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
-  const OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (let cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (let i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (e) {
-      // Ignore engines that do not support :popover-open.
-    }
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return (
-      Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0
-    );
-  }
-
-  function shouldIgnoreEscape(event) {
-    return (
-      event.key !== 'Escape' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.isComposing ||
-      event.repeat ||
-      event.keyCode === 229 ||
-      isNonEmptySearchInput(event.target)
-    );
-  }
-
-  let shouldIgnoreCaptureState = false;
-
-  window.addEventListener(
-    'keydown',
-    function(event) {
-      if (event.key === 'Escape') {
-        shouldIgnoreCaptureState =
-          hasOpenOverlay() || isNonEmptySearchInput(event.target);
-      }
-    },
-    {capture: true},
-  );
-
-  window.addEventListener('keydown', function(event) {
-    if (
-      shouldIgnoreEscape(event) ||
-      event.defaultPrevented ||
-      shouldIgnoreCaptureState
-    ) {
-      return;
-    }
-    const wasBlockedOnCapture = shouldIgnoreCaptureState;
-    queueMicrotask(function() {
-      if (event.defaultPrevented || wasBlockedOnCapture) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({'type': 'escapeKey'}, '*');
-      }
-    });
-  });
-})();</script><script data-bard-client-injected="true">(function() {
-  function normalizeSlug(str) {
-    try {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^p{L}p{N}s_-]/gu, '')
-        .replace(/s+/g, '-');
-    } catch (e) {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9s_-]/g, '')
-        .replace(/s+/g, '-');
-    }
-  }
-
-  function findTargetElement(hash) {
-    if (!hash || hash === '#') {
-      return null;
-    }
-    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
-    let decodedId = rawId;
-    try {
-      decodedId = decodeURIComponent(rawId);
-    } catch (e) {
-      // Ignore URI malformed errors.
-    }
-
-    // 1. Direct ID match (raw and decoded).
-    let target = document.getElementById(rawId) || document.getElementById(decodedId);
-    if (target) {
-      return target;
-    }
-
-    // 2. Name attribute match (<a name="...">).
-    try {
-      if (typeof CSS !== 'undefined' && CSS.escape) {
-        target =
-          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
-          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
-      } else {
-        const namedElements = document.getElementsByName(rawId);
-        if (namedElements && namedElements.length > 0) {
-          return namedElements[0];
-        }
-      }
-    } catch (e) {
-      // Ignore querySelector syntax errors.
-    }
-    if (target) {
-      return target;
-    }
-
-    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
-    const targetSlug = normalizeSlug(decodedId);
-    if (targetSlug) {
-      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-        if (normalizeSlug(heading.textContent || '') === targetSlug) {
-          return heading;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  document.addEventListener('click', function(event) {
-    const target = event.target;
-    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
-    if (!anchor) {
-      return;
-    }
-
-    const href = anchor.getAttribute('href');
-    if (
-      !href ||
-      href.trim().toLowerCase().startsWith('javascript:') ||
-      anchor.hasAttribute('download')
-    ) {
-      return;
-    }
-
-    // Check if the link is an in-page hash / anchor link.
-    if (href.startsWith('#')) {
-      event.preventDefault();
-      const targetElement = findTargetElement(href);
-      if (targetElement) {
-        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-      return;
-    }
-
-    // Check if the URL has the same origin/pathname but with a hash.
-    try {
-      const url = new URL(anchor.href, window.location.href);
-      if (
-        url.hash &&
-        url.origin === window.location.origin &&
-        url.pathname === window.location.pathname
-      ) {
-        event.preventDefault();
-        const targetElement = findTargetElement(url.hash);
-        if (targetElement) {
-          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-        }
-        return;
-      }
-    } catch (e) {
-      // Fall through if URL parsing fails.
-    }
-
-    // For all external or full navigation links, prevent iframe-level navigation
-    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
-    // safely in a new tab/window.
-    if (anchor.target !== '_blank') {
-      event.preventDefault();
-      window.open(anchor.href, '_blank', 'noopener,noreferrer');
-    }
-  }, {capture: true});
-})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const originalConsoleLog = console.log;
-  const originalConsoleError = console.error;
-
-    /**
-   * Normalizes an error event or a promise rejection reason into a structured error object.
-   * @param {*} errorEventOrReason The error object or reason.
-   * @return {object} Structured error data { message, name, stack }.
-   */
-  function getErrorObject(errorEventOrReason) {
-    if (errorEventOrReason instanceof Error) {
-      return {
-        message: errorEventOrReason.message,
-        name: errorEventOrReason.name,
-        stack: errorEventOrReason.stack,
-      };
-    }
-    // Fallback for non-Error objects.
-    try {
-      return {
-        message: JSON.stringify(errorEventOrReason),
-        name: 'UnknownErrorType',
-        stack: null,
-      };
-    } catch (e) {
-      return {
-        message: String(errorEventOrReason),
-        name: 'UnknownErrorTypeNonStringifiable',
-        stack: null,
-      };
-    }
-  }
-
-  /**
-   * Converts an array of arguments (from log/error) into a single string.
-   * Handles Error objects specially to include their message and stack.
-   * @param {Array<*>} args - Arguments passed to console methods.
-   * @return {string} A string representation of the arguments.
-   */
-  function stringifyArgs(args) {
-    return args
-      .map((arg) => {
-        if (arg instanceof Error) {
-          const {message, stack} = arg;
-          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
-        }
-        if (typeof arg === 'object' && arg !== null) {
-          try {
-            return JSON.stringify(arg);
-          } catch (error) {
-            return '[Circular Object]';
-          }
-        } else {
-          return String(arg);
-        }
-      })
-      .join(' ');
-  }
-
-  console.log = function(...args) {
-    const logString = stringifyArgs(args);
-    window.parent.postMessage({ type: 'log', message: logString }, '*');
-    originalConsoleLog.apply(console, args);
-  };
-
-  console.error = function(...args) {
-    let errorData;
-    if (args.length > 0 && args[0] instanceof Error) {
-      const err = args[0];
-      // If the first arg is an Error, capture its details.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        ...getErrorObject(err),
-        rawArgsString: stringifyArgs(args.slice(1)),
-        timestamp: new Date().toISOString(),
-      };
-    } else {
-      // If not an Error object, treat all args as a general error message.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        message: stringifyArgs(args),
-        name: 'ConsoleLoggedError',
-        stack: null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-    window.parent.postMessage(errorData, '*');
-    originalConsoleError.apply(console, args);
-  };
-
-  // Listen for global unhandled synchronous errors.
-  window.addEventListener('error', function(event) {
-    const errorDetails = event.error ? getErrorObject(event.error) : {
-      message: event.message,
-      name: 'GlobalError',
-      stack: null,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-    };
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'global',
-      ...errorDetails,
-      message: errorDetails.message || event.message,
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-  // Listen for unhandled promise rejections (asynchronous errors).
-  window.addEventListener('unhandledrejection', function(event) {
-    const errorDetails = getErrorObject(event.reason);
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'unhandledrejection',
-      ...errorDetails,
-      message: errorDetails.message || 'Unhandled Promise Rejection',
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-})();</script>
+<html lang="ro" data-theme="light">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Adrian Holland Consult — Locuri de muncă legale în Olanda de la 15,29 €/oră brut, oferte detaliate cu bonusuri posibile, calculator venit, formular 1–2 persoane cu poze și confirmare WhatsApp.">
 <title>Adrian Holland Consult — Locuri de muncă în Olanda</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
 <style>
 :root {
   --bg: #eef4ff;
@@ -1734,9 +920,9 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
 }
 </style>
 </head>
-<body class="">
+<body>
 
-  <div class="pano-bg" id="pano-bg" aria-hidden="true"><div class="pano-slide s0"><img src="https://images.pexels.com/photos/208733/pexels-photo-208733.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920" alt="Canale pitorești și case tradiționale în Olanda" loading="eager" data-fb="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22540%22%20viewBox%3D%220%200%20900%20540%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%231d4ed8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230f172a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22900%22%20height%3D%22540%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22110%22%20r%3D%22140%22%20fill%3D%22rgba(255%2C255%2C255%2C0.08)%22%2F%3E%3Ctext%20x%3D%2248%22%20y%3D%22425%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22bold%22%3ECanale%20pitore%C8%99ti%20%C3%AEn%20Olanda%3C%2Ftext%3E%3Ctext%20x%3D%2248%22%20y%3D%22472%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%3EArhitectur%C4%83%20tradi%C8%9Bional%C4%83%20%C8%99i%20ap%C4%83%3C%2Ftext%3E%3C%2Fsvg%3E" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fb;}"></div><div class="pano-slide s1"><img src="https://images.pexels.com/photos/1386604/pexels-photo-1386604.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920" alt="Câmpuri pitorești de lalele în Olanda" loading="eager" data-fb="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22540%22%20viewBox%3D%220%200%20900%20540%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ea580c%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231d4ed8%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22900%22%20height%3D%22540%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22110%22%20r%3D%22140%22%20fill%3D%22rgba(255%2C255%2C255%2C0.08)%22%2F%3E%3Ctext%20x%3D%2248%22%20y%3D%22425%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22bold%22%3EC%C3%A2mpuri%20de%20lalele%3C%2Ftext%3E%3Ctext%20x%3D%2248%22%20y%3D%22472%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%3EPeisaj%20colorat%20de%20prim%C4%83var%C4%83%20%C3%AEn%20Olanda%3C%2Ftext%3E%3C%2Fsvg%3E" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fb;}"></div><div class="pano-slide s2"><img src="https://images.pexels.com/photos/2581922/pexels-photo-2581922.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920" alt="Mori de vânt și canale la apus în Olanda" loading="eager" data-fb="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22540%22%20viewBox%3D%220%200%20900%20540%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230284c7%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230f172a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22900%22%20height%3D%22540%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22110%22%20r%3D%22140%22%20fill%3D%22rgba(255%2C255%2C255%2C0.08)%22%2F%3E%3Ctext%20x%3D%2248%22%20y%3D%22425%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22bold%22%3EMori%20de%20v%C3%A2nt%20%C8%99i%20canale%3C%2Ftext%3E%3Ctext%20x%3D%2248%22%20y%3D%22472%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%3EPeisaj%20rural%20pitoresc%20%C3%AEn%20Olanda%3C%2Ftext%3E%3C%2Fsvg%3E" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fb;}"></div><div class="pano-slide s3"><img src="https://images.pexels.com/photos/1486222/pexels-photo-1486222.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920" alt="Sat olandez pitoresc cu poduri și canale" loading="eager" data-fb="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22540%22%20viewBox%3D%220%200%20900%20540%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230f766e%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231e3a8a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22900%22%20height%3D%22540%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22110%22%20r%3D%22140%22%20fill%3D%22rgba(255%2C255%2C255%2C0.08)%22%2F%3E%3Ctext%20x%3D%2248%22%20y%3D%22425%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22bold%22%3EPeisaj%20olandez%20pitoresc%3C%2Ftext%3E%3Ctext%20x%3D%2248%22%20y%3D%22472%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%3ECanale%2C%20poduri%20%C8%99i%20natur%C4%83%3C%2Ftext%3E%3C%2Fsvg%3E" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fb;}"></div></div>
+  <div class="pano-bg" id="pano-bg" aria-hidden="true"></div>
   <div class="pano-veil" aria-hidden="true"></div>
 
   <div class="stripe" aria-hidden="true"></div>
@@ -1746,12 +932,12 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         <svg width="42" height="42" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="flex-shrink:0;">
           <defs>
             <linearGradient id="logo31Grad" x1="4" y1="4" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#1e40af"></stop>
-              <stop offset="1" stop-color="#c2410c"></stop>
+              <stop stop-color="#1e40af"/>
+              <stop offset="1" stop-color="#c2410c"/>
             </linearGradient>
           </defs>
-          <rect x="4" y="4" width="60" height="60" rx="18" fill="url(#logo31Grad)"></rect>
-          <rect x="11" y="11" width="46" height="46" rx="14" fill="#0f172a" fill-opacity="0.72"></rect>
+          <rect x="4" y="4" width="60" height="60" rx="18" fill="url(#logo31Grad)"/>
+          <rect x="11" y="11" width="46" height="46" rx="14" fill="#0f172a" fill-opacity="0.72"/>
           <text x="34" y="41" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="17" font-weight="800" letter-spacing="0.7">AHC</text>
         </svg>
         <span>
@@ -1765,7 +951,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
           <span class="save-badge" id="save-status-badge" title="Salvare automată activă — gata pentru editări ulterioare">✓ Salvat</span>
           <button type="button" class="hamburger-btn" id="hamburger-btn" aria-label="Meniu opțiuni" aria-expanded="false" aria-controls="corner-drawer">☰</button>
         </div>
-        <div class="corner-drawer" id="corner-drawer" role="menu" hidden="">
+        <div class="corner-drawer" id="corner-drawer" role="menu" hidden>
           <select class="lang-select" id="lang-select" aria-label="Language selector">
             <option value="ro">🇷🇴 Română</option>
             <option value="en">🇬🇧 English</option>
@@ -1805,7 +991,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
               <span class="hl-lbl" data-i18n="hlPayLbl">Plata salariului</span>
             </div>
             <div class="hl-box">
-              <span class="hl-val" id="hero-net-hl">~405–414 €</span>
+              <span class="hl-val" id="hero-net-hl">~412–432 €</span>
               <span class="hl-lbl" data-i18n="hlNet">Net estimat / săpt. (40h)</span>
             </div>
           </div>
@@ -1816,25 +1002,25 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
           </div>
         </div>
 
-        <ul class="process-list" id="process-list"><li><span class="process-dot" aria-hidden="true"></span><div><strong>1. Alegi ofertele și verifici condițiile</strong><span>Vezi Package Sorter, Production Worker, AGF, Flowers, Vlees (Carne), GTB, Depozit, Order Picker, Heftruck și Curățenie.</span></div></li><li><span class="process-dot" aria-hidden="true"></span><div><strong>2. Trimiți formularul cu datele și pozele</strong><span>Bifezi minim 2 domenii, completezi 1–2 persoane și atașezi pozele prin încărcare, drag &amp; drop sau Ctrl+V.</span></div></li><li><span class="process-dot" aria-hidden="true"></span><div><strong>3. Repartizare de coordonatori și confirmare WhatsApp</strong><span>Aplicația se salvează imediat, confirmi pe WhatsApp, iar coordonatorii din Olanda stabilesc repartizarea, cazarea și plecarea.</span></div></li></ul>
+        <ul class="process-list" id="process-list"></ul>
       </div>
 
       <div class="sub-grid two">
         <div class="panel-card">
           <h2 data-i18n="aboutTitle">Despre Adrian Holland Consult</h2>
           <p class="hint" data-i18n="aboutText">Sprijinim candidați individuali și cupluri (max. 2 persoane; nu angajăm grupuri). Cazare 159–165 €/săpt., asigurare medicală 39–42 €/săpt., transport asigurat în cadrul muncii (bicicletă sau mașină de serviciu), bonus 25 € șoferi. Bocanci de protecție cu bombeu metalic (sau 25 € în prima zi). Repartizarea o fac coordonatorii din Olanda.</p>
-          <dl class="pay" id="pay-summary"><dt>Salariu minim:</dt><dd>de la 15,29 €/oră</dd><dt>Plata:</dt><dd>Săptămânal</dd><dt>Cazare:</dt><dd>159–165 €/săpt. (max. 2 pers./cameră)</dd><dt>Asigurare medicală:</dt><dd>39–42 €/săpt.</dd><dt>Transport muncă:</dt><dd>Transport asigurat în cadrul muncii (+25 € șoferi)</dd><dt>Protecție:</dt><dd>Bocanci bombeu metalic (sau 25 € ziua 1)</dd></dl>
+          <dl class="pay" id="pay-summary"></dl>
         </div>
         <div class="panel-card">
           <h2 data-i18n="ageTitle">Tarife minime brute pe oră (de la 1 ianuarie 2027)</h2>
-          <dl class="pay" id="age-summary"><dt>21 ani și peste (100%)</dt><dd>15,29 € / oră</dd><dt>20 ani (87,5%)</dt><dd>13,38 € / oră</dd><dt>19 ani (75%)</dt><dd>11,47 € / oră</dd><dt>18 ani (62,5%)</dt><dd>9,56 € / oră</dd></dl>
-          <p class="hint" id="age-note">Tarife minime brute pe oră (de la 1 ianuarie 2027): 21+ ani (100%): 15,29 €, 20 ani (87,5%): 13,38 €, 19 ani (75%): 11,47 €, 18 ani (62,5%): 9,56 €. Cazare 159–165 €/săpt., asigurare medicală 39–42 €/săpt.</p>
+          <dl class="pay" id="age-summary"></dl>
+          <p class="hint" id="age-note"></p>
         </div>
       </div>
 
       <div class="panel-card" style="margin-top:20px;">
         <h2 data-i18n="reviewsTitle">Recenzii de la candidați</h2>
-        <div class="reviews-list" id="reviews-list"><div class="rev-item"><div class="rev-stars">★★★★★</div><p style="font-size:0.9rem;">"Cazarea a fost pregătită din prima zi, salariul a intrat săptămânal, iar coordonatorii au răspuns clar."</p><div class="rev-author">Pieter B.</div><div class="rev-role">GTB</div></div><div class="rev-item"><div class="rev-stars">★★★★★</div><p style="font-size:0.9rem;">"Condițiile prezentate au corespuns cu realitatea de la fața locului și transportul asigurat în cadrul muncii a funcționat bine."</p><div class="rev-author">Annelies V.</div><div class="rev-role">Flowers</div></div><div class="rev-item"><div class="rev-stars">★★★★★</div><p style="font-size:0.9rem;">"Proces simplu de aplicare cu poze și confirmare rapidă pe WhatsApp."</p><div class="rev-author">Tomasz K.</div><div class="rev-role">Depozit</div></div></div>
+        <div class="reviews-list" id="reviews-list"></div>
         <form id="review-form" style="margin-top:10px; gap:12px;">
           <div class="row two">
             <div class="field">
@@ -1856,16 +1042,16 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
 
       <div class="panel-card" style="margin-top:20px;">
         <h2 data-i18n="faqTitle">Întrebări frecvente (FAQ)</h2>
-        <div id="faq-list" style="display:flex; flex-direction:column; gap:10px;"><details class="faq-item"><summary>Cum se face plata salariului și care este tariful minim?</summary><p>Salariul minim este de la 15,29 €/oră brut (21+ ani, 100%), iar plata este săptămânală.</p></details><details class="faq-item"><summary>Cum este organizată cazarea (159–165 €), asigurarea medicală (39–42 €) și transportul?</summary><p>Cazarea este 159–165 €/săptămână (max. 2 persoane/cameră), asigurarea medicală este 39–42 €/săptămână, iar transportul este asigurat în cadrul muncii (bicicletă sau mașină de serviciu), cu bonus 25 € pentru șoferi (la oferte pot exista și alte bonusuri posibile).</p></details><details class="faq-item"><summary>Unde este necesară engleza și ce reguli se aplică la cupluri?</summary><p>Engleza este necesară pentru majoritatea ofertelor (inclusiv Package Sorter și Production Worker); fără engleză sunt doar serele (GTB) și posturile de flori (Flowers) fără cerință de engleză. Cuplurile sunt cazați împreună, însă pot lucra în locuri diferite.</p></details><details class="faq-item"><summary>Ce trebuie să știu despre încălțămintea de protecție, repartizare și grupuri?</summary><p>Fiecare candidat trebuie să aibă bocanci de protecție cu bombeu metalic (sau poate achita 25 € în prima zi la fața locului). Repartizarea este făcută de coordonatorii din Olanda (nu se poate alege compania sau postul), iar la o aplicație sunt max. 2 persoane (nu angajăm grupuri).</p></details></div>
+        <div id="faq-list" style="display:flex; flex-direction:column; gap:10px;"></div>
       </div>
     </section>
 
-    <section class="page-panel" id="page-offers" aria-labelledby="offers-heading" hidden="">
+    <section class="page-panel" id="page-offers" aria-labelledby="offers-heading" hidden>
       <div class="filter-bar">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
           <div>
             <h2 id="offers-heading" data-i18n="offersHeading">Oferte de muncă disponibile în Olanda</h2>
-            <p class="sub" id="offers-count-label">Oferte afișate: 10 din 10 • de la 15,29 €/oră • Cazare 159–165 € • Asig. 39–42 €</p>
+            <p class="sub" id="offers-count-label"></p>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
             <button type="button" class="btn small ghost" id="open-info-note-btn">📋 Notă informativă</button>
@@ -1909,7 +1095,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
         </div>
       </div>
 
-      <div class="offers-grid" id="offers-grid"><article class="offer-card" data-offer-id="package-sorter"><div class="offer-media"><img class="domain-photo" src="https://images.pexels.com/photos/4483610/pexels-photo-4483610.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="Package Sorter — sortare și scanare colete" loading="lazy" data-fb="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22540%22%20viewBox%3D%220%200%20900%20540%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23d97706%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231d4ed8%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22900%22%20height%3D%22540%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22110%22%20r%3D%22140%22%20fill%3D%22rgba(255%2C255%2C255%2C0.08)%22%2F%3E%3Ctext%20x%3D%2248%22%20y%3D%22425%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22bold%22%3EPackage%20Sorter%3C%2Ftext%3E%3Ctext%20x%3D%2248%22%20y%3D%22472%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%3ESortare%20%C8%99i%20scanare%20colete%20%E2%80%A2%20Englez%C4%83%20necesar%C4%83%3C%2Ftext%3E%3C%2Fsvg%3E" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fb;}"><span class="offer-badge">Package Sorter</span><span class="offer-urgent-badge">🔥 Post urgent</span></div><div class="offer-body"><h3>Package Sorter — sortare și scanare colete</h3><div class="offer-wage">de la 15,29 €/oră <span class="hint">(~405–414 € net / săpt. (40h))</span></div><div class="offer-meta"><div><strong>Program:</strong> 40 ore/săptămână (unele posturi pot avea program diferit)</div><div><strong>Limbi:</strong> Engleză necesară</div><div><strong>Cazare:</strong> 159–165 €/săptămână (max. 2 persoane/cameră)</div><div><strong>Asigurare medicală:</strong> 39–42 €/săptămână</div><div><strong>Transport:</strong> Transport asigurat în cadrul muncii (bicicletă sau mașină de serviciu) • Bonus 25 € șoferi</div><div><strong>Bonusuri posibile:</strong> Bonus 25 € șoferi; pot exista și alte bonusuri posibile în funcție de post, ture sau performanță</div></div><p class="hint">Sortarea, scanarea și aranjarea coletelor pe bandă/cărucioare în centru logistic. Este necesară limba engleză.</p><div class="offer-tags"><span class="tag">Bărbați</span><span class="tag">Femei</span><span class="tag">Cupluri</span><span class="tag">Engleză necesară</span><span class="tag">Fără experiență</span><span class="tag">Bonusuri posibile</span></div></div><div class="offer-actions"><button type="button" class="btn small ghost btn-offer-details" data-offer-id="package-sorter">Detalii</button><button type="button" class="btn small btn-offer-apply" data-domain="Package Sorter">Aplică acum</button></div></article><article class="offer-card" data-offer-id="production-worker"><div class="offer-media"><img class="domain-photo" src="https://images.pexels.com/photos/4487363/pexels-photo-4487363.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="Production Worker — operare linie și ambalare producție" loading="lazy" data-fb="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22540%22%20viewBox%3D%220%200%20900%20540%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%231d4ed8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230f766e%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22900%22%20height%3D%22540%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22110%22%20r%3D%22140%22%20fill%3D%22rgba(255%2C255%2C255%2C0.08)%22%2F%3E%3Ctext%20x%3D%2248%22%20y%3D%22425%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22bold%22%3EProduction%20Worker%3C%2Ftext%3E%3Ctext%20x%3D%2248%22%20y%3D%22472%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%3ELucru%20pe%20linie%20de%20produc%C8%9Bie%20%C8%99i%20ambalare%20%E2%80%A2%20Englez%C4%83%20necesar%C4%83%3C%2Ftext%3E%3C%2Fsvg%3E" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fb;}"><span class="offer-badge">Production Worker</span><span class="offer-urgent-badge">🔥 Post urgent</span></div><div class="offer-body"><h3>Production Worker — operare linie și ambalare producție</h3><div class="offer-wage">de la 15,29 €/oră <span class="hint">(~405–414 € net / săpt. (40h))</span></div><div class="offer-meta"><div><strong>Program:</strong> 40 ore/săptămână (unele posturi pot avea program diferit)</div><div><strong>Limbi:</strong> Engleză necesară</div><div><strong>Cazare:</strong> 159–165 €/săptămână (max. 2 persoane/cameră)</div><div><strong>Asigurare medicală:</strong> 39–42 €/săptămână</div><div><strong>Transport:</strong> Transport asigurat în cadrul muncii (bicicletă sau mașină de serviciu) • Bonus 25 € șoferi</div><div><strong>Bonusuri posibile:</strong> Bonus 25 € șoferi; pot exista și alte bonusuri posibile în funcție de linie, program sau performanță</div></div><p class="hint">Lucru pe linie de producție, asamblare ușoară, verificare și ambalare produse. Este necesară limba engleză.</p><div class="offer-tags"><span class="tag">Bărbați</span><span class="tag">Femei</span><span class="tag">Cupluri</span><span class="tag">Engleză necesară</span><span class="tag">Fără experiență</span><span class="tag">Bonusuri posibile</span></div></div><div class="offer-actions"><button type="button" class="btn small ghost btn-offer-details" data-offer-id="production-worker">Detalii</button><button type="button" class="btn small btn-offer-apply" data-domain="Production Worker">Aplică acum</button></div></article><article class="offer-card" data-offer-id="agf"><div class="offer-media"><img class="domain-photo" src="https://images.pexels.com/photos/8877378/pexels-photo-8877378.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="AGF — ambalarea fructelor și legumelor" loading="lazy" data-fb="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22540%22%20viewBox%3D%220%200%20900%20540%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23d97706%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2315803d%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22900%22%20height%3D%22540%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22110%22%20r%3D%22140%22%20fill%3D%22rgba(255%2C255%2C255%2C0.08)%22%2F%3E%3Ctext%20x%3D%2248%22%20y%3D%22425%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22bold%22%3EAGF%3C%2Ftext%3E%3Ctext%20x%3D%2248%22%20y%3D%22472%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%3EAmbalarea%20fructelor%20%C8%99i%20legumelor%3C%2Ftext%3E%3C%2Fsvg%3E" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fb;}"><span class="offer-badge">AGF</span><span class="offer-urgent-badge">🔥 Post urgent</span></div><div class="offer-body"><h3>AGF — ambalarea fructelor și legumelor</h3><div class="offer-wage">de la 15,29 €/oră <span class="hint">(~405–414 € net / săpt. (40h))</span></div><div class="offer-meta"><div><strong>Program:</strong> 40 ore/săptămână (unele posturi pot avea program diferit)</div><div><strong>Limbi:</strong> Engleză necesară</div><div><strong>Cazare:</strong> 159–165 €/săptămână (max. 2 persoane/cameră)</div><div><strong>Asigurare medicală:</strong> 39–42 €/săptămână</div><div><strong>Transport:</strong> Transport asigurat în cadrul muncii (bicicletă sau mașină de serviciu) • Bonus 25 € șoferi</div><div><strong>Bonusuri posibile:</strong> Bonus 25 € șoferi; pot exista și alte bonusuri posibile în funcție de post, ture sau performanță</div></div><p class="hint">Ambalarea fructelor și legumelor. Este necesară limba engleză. Bocanci de protecție cu bombeu metalic (sau 25 € în prima zi).</p><div class="offer-tags"><span class="tag">Bărbați</span><span class="tag">Femei</span><span class="tag">Cupluri</span><span class="tag">Engleză necesară</span><span class="tag">Fără experiență</span><span class="tag">Bonusuri posibile</span></div></div><div class="offer-actions"><button type="button" class="btn small ghost btn-offer-details" data-offer-id="agf">Detalii</button><button type="button" class="btn small btn-offer-apply" data-domain="AGF">Aplică acum</button></div></article><article class="offer-card" data-offer-id="flowers"><div class="offer-media"><img class="domain-photo" src="https://images.pexels.com/photos/32069575/pexels-photo-32069575.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="Flowers — muncă în sala de ambalare sau în sera de flori" loading="lazy" data-fb="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22540%22%20viewBox%3D%220%200%20900%20540%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23be185d%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23ea580c%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22900%22%20height%3D%22540%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22110%22%20r%3D%22140%22%20fill%3D%22rgba(255%2C255%2C255%2C0.08)%22%2F%3E%3Ctext%20x%3D%2248%22%20y%3D%22425%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22bold%22%3EFlowers%3C%2Ftext%3E%3Ctext%20x%3D%2248%22%20y%3D%22472%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%3ESal%C4%83%20de%20ambalare%20sau%20ser%C4%83%20de%20flori%3C%2Ftext%3E%3C%2Fsvg%3E" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fb;}"><span class="offer-badge">Flowers</span><span class="offer-urgent-badge">🔥 Post urgent</span></div><div class="offer-body"><h3>Flowers — muncă în sala de ambalare sau în sera de flori</h3><div class="offer-wage">de la 15,29 €/oră <span class="hint">(~405–414 € net / săpt. (40h))</span></div><div class="offer-meta"><div><strong>Program:</strong> 40 ore/săptămână (unele posturi pot avea program diferit)</div><div><strong>Limbi:</strong> Fără engleză</div><div><strong>Cazare:</strong> 159–165 €/săptămână (max. 2 persoane/cameră)</div><div><strong>Asigurare medicală:</strong> 39–42 €/săptămână</div><div><strong>Transport:</strong> Transport asigurat în cadrul muncii (bicicletă sau mașină de serviciu) • Bonus 25 € șoferi</div><div><strong>Bonusuri posibile:</strong> Bonus 25 € șoferi; pot exista și alte bonusuri posibile în funcție de post, sezon/program sau performanță</div></div><p class="hint">Muncă în sala de ambalare sau în sera de flori (fără cerință de engleză). Bocanci cu bombeu metalic (sau 25 € în prima zi).</p><div class="offer-tags"><span class="tag">Bărbați</span><span class="tag">Femei</span><span class="tag">Cupluri</span><span class="tag">Fără engleză</span><span class="tag">Fără experiență</span><span class="tag">Bonusuri posibile</span></div></div><div class="offer-actions"><button type="button" class="btn small ghost btn-offer-details" data-offer-id="flowers">Detalii</button><button type="button" class="btn small btn-offer-apply" data-domain="Flowers">Aplică acum</button></div></article><article class="offer-card" data-offer-id="vlees"><div class="offer-media"><img class="domain-photo" src="https://images.pexels.com/photos/7163993/pexels-photo-7163993.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="Vlees (Carne) — bărbați: ambalare expediere / femei: pregătirea frigăruilor" loading="lazy" data-fb="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22540%22%20viewBox%3D%220%200%20900%20540%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23991b1b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23ea580c%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22900%22%20height%3D%22540%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22110%22%20r%3D%22140%22%20fill%3D%22rgba(255%2C255%2C255%2C0.08)%22%2F%3E%3Ctext%20x%3D%2248%22%20y%3D%22425%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22bold%22%3EVlees%20(Carne)%3C%2Ftext%3E%3Ctext%20x%3D%2248%22%20y%3D%22472%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%3EB%C4%83rba%C8%9Bi%3A%20ambalare%20expediere%20%E2%80%A2%20Femei%3A%20frig%C4%83rui%3C%2Ftext%3E%3C%2Fsvg%3E" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fb;}"><span class="offer-badge">Vlees (Carne)</span><span class="offer-urgent-badge">🔥 Post urgent</span></div><div class="offer-body"><h3>Vlees (Carne) — bărbați: ambalare expediere / femei: pregătirea frigăruilor</h3><div class="offer-wage">de la 15,29 €/oră <span class="hint">(~405–414 € net / săpt. (40h))</span></div><div class="offer-meta"><div><strong>Program:</strong> 40 ore/săptămână (unele posturi pot avea program diferit)</div><div><strong>Limbi:</strong> Engleză necesară</div><div><strong>Cazare:</strong> 159–165 €/săptămână (max. 2 persoane/cameră)</div><div><strong>Asigurare medicală:</strong> 39–42 €/săptămână</div><div><strong>Transport:</strong> Transport asigurat în cadrul muncii (bicicletă sau mașină de serviciu) • Bonus 25 € șoferi</div><div><strong>Bonusuri posibile:</strong> Bonus 25 € șoferi; pot exista și alte bonusuri posibile în funcție de secție, program sau performanță</div></div><p class="hint">Bărbați: ambalarea cărnii pentru expediere. Femei: pregătirea frigăruilor. Este necesară limba engleză.</p><div class="offer-tags"><span class="tag">Bărbați</span><span class="tag">Femei</span><span class="tag">Cupluri</span><span class="tag">Engleză necesară</span><span class="tag">Fără experiență</span><span class="tag">Bonusuri posibile</span></div></div><div class="offer-actions"><button type="button" class="btn small ghost btn-offer-details" data-offer-id="vlees">Detalii</button><button type="button" class="btn small btn-offer-apply" data-domain="Vlees (Carne)">Aplică acum</button></div></article><article class="offer-card" data-offer-id="gtb"><div class="offer-media"><img class="domain-photo" src="https://images.pexels.com/photos/31677152/pexels-photo-31677152.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="GTB — muncă în sere cu roșii și ardei" loading="lazy" data-fb="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22540%22%20viewBox%3D%220%200%20900%20540%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23047857%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230d9488%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22900%22%20height%3D%22540%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22110%22%20r%3D%22140%22%20fill%3D%22rgba(255%2C255%2C255%2C0.08)%22%2F%3E%3Ctext%20x%3D%2248%22%20y%3D%22425%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22bold%22%3EGTB%3C%2Ftext%3E%3Ctext%20x%3D%2248%22%20y%3D%22472%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%3ESere%20cu%20ro%C8%99ii%20%C8%99i%20ardei%20(f%C4%83r%C4%83%20englez%C4%83)%3C%2Ftext%3E%3C%2Fsvg%3E" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fb;}"><span class="offer-badge">GTB</span><span class="offer-urgent-badge">🔥 Post urgent</span></div><div class="offer-body"><h3>GTB — muncă în sere cu roșii și ardei</h3><div class="offer-wage">de la 15,29 €/oră <span class="hint">(~405–414 € net / săpt. (40h))</span></div><div class="offer-meta"><div><strong>Program:</strong> 40 ore/săptămână (unele posturi pot avea program diferit)</div><div><strong>Limbi:</strong> Fără engleză</div><div><strong>Cazare:</strong> 159–165 €/săptămână (max. 2 persoane/cameră)</div><div><strong>Asigurare medicală:</strong> 39–42 €/săptămână</div><div><strong>Transport:</strong> Transport asigurat în cadrul muncii (bicicletă sau mașină de serviciu) • Bonus 25 € șoferi</div><div><strong>Bonusuri posibile:</strong> Bonus 25 € șoferi; pot exista și alte bonusuri posibile în funcție de seră, volum/program sau performanță</div></div><p class="hint">Muncă în sere cu roșii și ardei (fără cerință de engleză). Bocanci cu bombeu metalic (sau 25 € în prima zi).</p><div class="offer-tags"><span class="tag">Bărbați</span><span class="tag">Femei</span><span class="tag">Cupluri</span><span class="tag">Fără engleză</span><span class="tag">Fără experiență</span><span class="tag">Bonusuri posibile</span></div></div><div class="offer-actions"><button type="button" class="btn small ghost btn-offer-details" data-offer-id="gtb">Detalii</button><button type="button" class="btn small btn-offer-apply" data-domain="GTB">Aplică acum</button></div></article><article class="offer-card" data-offer-id="warehouse"><div class="offer-media"><img class="domain-photo" src="https://images.pexels.com/photos/4481259/pexels-photo-4481259.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="Depozit — logistică, sortare și ambalare" loading="lazy" data-fb="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22540%22%20viewBox%3D%220%200%20900%20540%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%231d4ed8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230284c7%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22900%22%20height%3D%22540%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22110%22%20r%3D%22140%22%20fill%3D%22rgba(255%2C255%2C255%2C0.08)%22%2F%3E%3Ctext%20x%3D%2248%22%20y%3D%22425%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22bold%22%3EDepozit%3C%2Ftext%3E%3Ctext%20x%3D%2248%22%20y%3D%22472%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%3ELogistic%C4%83%2C%20sortare%20%C8%99i%20ambalare%20(englez%C4%83%20necesar%C4%83)%3C%2Ftext%3E%3C%2Fsvg%3E" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fb;}"><span class="offer-badge">Depozit</span></div><div class="offer-body"><h3>Depozit — logistică, sortare și ambalare</h3><div class="offer-wage">de la 15,29 €/oră <span class="hint">(~405–414 € net / săpt. (40h))</span></div><div class="offer-meta"><div><strong>Program:</strong> 40 ore/săptămână (unele posturi pot avea program diferit)</div><div><strong>Limbi:</strong> Engleză necesară</div><div><strong>Cazare:</strong> 159–165 €/săptămână (max. 2 persoane/cameră)</div><div><strong>Asigurare medicală:</strong> 39–42 €/săptămână</div><div><strong>Transport:</strong> Transport asigurat în cadrul muncii (bicicletă sau mașină de serviciu) • Bonus 25 € șoferi</div><div><strong>Bonusuri posibile:</strong> Bonus 25 € șoferi; pot exista și alte bonusuri posibile în funcție de depozit, ture sau performanță</div></div><p class="hint">Activități de depozit și logistică. Este necesară cunoașterea limbii engleze.</p><div class="offer-tags"><span class="tag">Bărbați</span><span class="tag">Femei</span><span class="tag">Cupluri</span><span class="tag">Engleză necesară</span><span class="tag">Fără experiență</span><span class="tag">Bonusuri posibile</span></div></div><div class="offer-actions"><button type="button" class="btn small ghost btn-offer-details" data-offer-id="warehouse">Detalii</button><button type="button" class="btn small btn-offer-apply" data-domain="Depozit">Aplică acum</button></div></article><article class="offer-card" data-offer-id="order-picker"><div class="offer-media"><img class="domain-photo" src="https://images.pexels.com/photos/4483610/pexels-photo-4483610.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="Order Picker — pregătire comenzi" loading="lazy" data-fb="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22540%22%20viewBox%3D%220%200%20900%20540%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230369a1%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23ea580c%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22900%22%20height%3D%22540%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22110%22%20r%3D%22140%22%20fill%3D%22rgba(255%2C255%2C255%2C0.08)%22%2F%3E%3Ctext%20x%3D%2248%22%20y%3D%22425%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22bold%22%3EOrder%20Picker%3C%2Ftext%3E%3Ctext%20x%3D%2248%22%20y%3D%22472%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%3EEnglez%C4%83%20%C8%99i%20experien%C8%9B%C4%83%20necesare%3C%2Ftext%3E%3C%2Fsvg%3E" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fb;}"><span class="offer-badge">Order Picker</span></div><div class="offer-body"><h3>Order Picker — pregătire comenzi</h3><div class="offer-wage">de la 15,29 €/oră <span class="hint">(~405–414 € net / săpt. (40h))</span></div><div class="offer-meta"><div><strong>Program:</strong> 40 ore/săptămână (unele posturi pot avea program diferit)</div><div><strong>Limbi:</strong> Engleză și experiență necesare</div><div><strong>Cazare:</strong> 159–165 €/săptămână (max. 2 persoane/cameră)</div><div><strong>Asigurare medicală:</strong> 39–42 €/săptămână</div><div><strong>Transport:</strong> Transport asigurat în cadrul muncii (bicicletă sau mașină de serviciu) • Bonus 25 € șoferi</div><div><strong>Bonusuri posibile:</strong> Bonus 25 € șoferi; pot exista și alte bonusuri posibile în funcție de normă/program sau performanță</div></div><p class="hint">Este necesară cunoașterea limbii engleze și experiență.</p><div class="offer-tags"><span class="tag">Bărbați</span><span class="tag">Femei</span><span class="tag">Cupluri</span><span class="tag">Engleză și experiență necesare</span><span class="tag">Cu experiență</span><span class="tag">Bonusuri posibile</span></div></div><div class="offer-actions"><button type="button" class="btn small ghost btn-offer-details" data-offer-id="order-picker">Detalii</button><button type="button" class="btn small btn-offer-apply" data-domain="Order Picker">Aplică acum</button></div></article><article class="offer-card" data-offer-id="heftruck"><div class="offer-media"><img class="domain-photo" src="https://images.pexels.com/photos/1267338/pexels-photo-1267338.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="Heftruck — operator stivuitor" loading="lazy" data-fb="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22540%22%20viewBox%3D%220%200%20900%20540%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%231e3a8a%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23d97706%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22900%22%20height%3D%22540%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22110%22%20r%3D%22140%22%20fill%3D%22rgba(255%2C255%2C255%2C0.08)%22%2F%3E%3Ctext%20x%3D%2248%22%20y%3D%22425%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22bold%22%3EHeftruck%3C%2Ftext%3E%3Ctext%20x%3D%2248%22%20y%3D%22472%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%3EEnglez%C4%83%2C%20experien%C8%9B%C4%83%20%C8%99i%20certificat%20necesare%3C%2Ftext%3E%3C%2Fsvg%3E" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fb;}"><span class="offer-badge">Heftruck</span></div><div class="offer-body"><h3>Heftruck — operator stivuitor</h3><div class="offer-wage">de la 15,29 €/oră <span class="hint">(~405–414 € net / săpt. (40h))</span></div><div class="offer-meta"><div><strong>Program:</strong> 40 ore/săptămână (unele posturi pot avea program diferit)</div><div><strong>Limbi:</strong> Engleză B2+, experiență și certificat</div><div><strong>Cazare:</strong> 159–165 €/săptămână (max. 2 persoane/cameră)</div><div><strong>Asigurare medicală:</strong> 39–42 €/săptămână</div><div><strong>Transport:</strong> Transport asigurat în cadrul muncii (bicicletă sau mașină de serviciu) • Bonus 25 € șoferi</div><div><strong>Bonusuri posibile:</strong> Bonus 25 € șoferi; pot exista și alte bonusuri posibile în funcție de post, ture sau performanță</div></div><p class="hint">Este necesară cunoașterea limbii engleze, experiență și certificat pentru stivuitor.</p><div class="offer-tags"><span class="tag">Bărbați</span><span class="tag">Cupluri</span><span class="tag">Engleză B2+, experiență și certificat</span><span class="tag">Cu experiență</span><span class="tag">Bonusuri posibile</span></div></div><div class="offer-actions"><button type="button" class="btn small ghost btn-offer-details" data-offer-id="heftruck">Detalii</button><button type="button" class="btn small btn-offer-apply" data-domain="Heftruck">Aplică acum</button></div></article><article class="offer-card" data-offer-id="cleaning"><div class="offer-media"><img class="domain-photo" src="https://images.pexels.com/photos/4239091/pexels-photo-4239091.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="Curățenie în căsuțe de vacanță — până la 50 ani" loading="lazy" data-fb="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22540%22%20viewBox%3D%220%200%20900%20540%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230284c7%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23059669%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22900%22%20height%3D%22540%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22110%22%20r%3D%22140%22%20fill%3D%22rgba(255%2C255%2C255%2C0.08)%22%2F%3E%3Ctext%20x%3D%2248%22%20y%3D%22425%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22bold%22%3ECur%C4%83%C8%9Benie%3C%2Ftext%3E%3Ctext%20x%3D%2248%22%20y%3D%22472%22%20fill%3D%22rgba(255%2C255%2C255%2C0.88)%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2224%22%3EC%C4%83su%C8%9Be%20de%20vacan%C8%9B%C4%83%20%E2%80%A2%20P%C3%A2n%C4%83%20la%2050%20ani%3C%2Ftext%3E%3C%2Fsvg%3E" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fb;}"><span class="offer-badge">Curățenie</span></div><div class="offer-body"><h3>Curățenie în căsuțe de vacanță — până la 50 ani</h3><div class="offer-wage">de la 15,29 €/oră <span class="hint">(~405–414 € net / săpt. (40h))</span></div><div class="offer-meta"><div><strong>Program:</strong> 40 ore/săptămână (unele posturi pot avea program diferit)</div><div><strong>Limbi:</strong> Engleză necesară • Până la 50 ani</div><div><strong>Cazare:</strong> 159–165 €/săptămână (max. 2 persoane/cameră)</div><div><strong>Asigurare medicală:</strong> 39–42 €/săptămână</div><div><strong>Transport:</strong> Transport asigurat în cadrul muncii (bicicletă sau mașină de serviciu) • Bonus 25 € șoferi</div><div><strong>Bonusuri posibile:</strong> Bonus 25 € șoferi; pot exista și alte bonusuri posibile în funcție de locație, program sau performanță</div></div><p class="hint">Curățenie în căsuțe de vacanță — limită de vârstă până la 50 ani. Este necesară cunoașterea limbii engleze.</p><div class="offer-tags"><span class="tag">Femei</span><span class="tag">Cupluri</span><span class="tag">Bărbați</span><span class="tag">Engleză necesară • Până la 50 ani</span><span class="tag">Fără experiență</span><span class="tag">Bonusuri posibile</span></div></div><div class="offer-actions"><button type="button" class="btn small ghost btn-offer-details" data-offer-id="cleaning">Detalii</button><button type="button" class="btn small btn-offer-apply" data-domain="Curățenie">Aplică acum</button></div></article></div>
+      <div class="offers-grid" id="offers-grid"></div>
 
       <div class="panel-card calc-section" id="offers-calculator">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
@@ -1988,7 +1174,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
           <div class="calc-summary">
             <span class="hint">Net estimat / săptămână</span>
             <div class="calc-net-main" id="calc-net-week">~413 € / săpt.</div>
-            <div style="font-weight:700;color:var(--ok);font-size:0.95rem;" id="calc-net-month">~1788 € net / lună (× 4,33)</div>
+            <div style="font-weight:700;color:var(--ok);font-size:0.95rem;" id="calc-net-month">~1.788 € net / lună (× 4,33)</div>
             <dl class="pay" style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px;">
               <dt id="calc-ot-breakdown-lbl">Brut (40h × 15,29 €/h):</dt>
               <dd id="calc-gross-week">611,60 €</dd>
@@ -2005,7 +1191,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
       </div>
     </section>
 
-    <section class="page-panel" id="page-apply" aria-labelledby="form-title" hidden="">
+    <section class="page-panel" id="page-apply" aria-labelledby="form-title" hidden>
       <div class="card">
         <div id="form-view">
           <div class="card-header">
@@ -2017,54 +1203,54 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
             <div class="progress-wrap" aria-live="polite">
               <div class="progress-meta">
                 <span id="prog-label">Completat: 0%</span>
-                <span id="prog-detail">0 din 10 cerințe</span>
+                <span id="prog-detail">0 din 0 cerințe</span>
               </div>
               <div class="progress-track">
-                <div class="progress-fill" id="prog-fill" style="width: 0%;"></div>
+                <div class="progress-fill" id="prog-fill"></div>
               </div>
             </div>
           </div>
 
-          <form id="apply" novalidate="">
+          <form id="apply" novalidate>
             <div class="group">
               <h3 class="sec-title" data-i18n="sec1">Despre tine</h3>
               <div class="row two">
                 <div class="field">
                   <label for="name" id="lbl-name">Nume și prenume <span class="req">*</span></label>
-                  <input type="text" id="name" autocomplete="name" aria-describedby="err-name" placeholder="Ex: Jan de Vries">
-                  <p class="err" id="err-name" role="alert" hidden=""></p>
+                  <input type="text" id="name" autocomplete="name" aria-describedby="err-name">
+                  <p class="err" id="err-name" role="alert" hidden></p>
                 </div>
                 <div class="field">
                   <label for="phone" id="lbl-phone">Telefon (WhatsApp) <span class="req">*</span></label>
-                  <input type="tel" id="phone" autocomplete="tel" inputmode="tel" aria-describedby="err-phone" placeholder="Ex: +31 6 1234 5678">
-                  <p class="err" id="err-phone" role="alert" hidden=""></p>
+                  <input type="tel" id="phone" autocomplete="tel" inputmode="tel" aria-describedby="err-phone">
+                  <p class="err" id="err-phone" role="alert" hidden></p>
                 </div>
               </div>
               <div class="row two">
                 <div class="field">
                   <label for="city" id="lbl-city">Orașul și țara în care locuiești <span class="req">*</span></label>
-                  <input type="text" id="city" autocomplete="address-level2" aria-describedby="err-city" placeholder="Ex: Amsterdam, Olanda">
-                  <p class="err" id="err-city" role="alert" hidden=""></p>
+                  <input type="text" id="city" autocomplete="address-level2" aria-describedby="err-city">
+                  <p class="err" id="err-city" role="alert" hidden></p>
                 </div>
                 <div class="field">
                   <label for="email" id="lbl-email">Email <span class="hint">(opțional)</span></label>
-                  <input type="email" id="email" autocomplete="email" aria-describedby="err-email" placeholder="nume@exemplu.com">
-                  <p class="err" id="err-email" role="alert" hidden=""></p>
+                  <input type="email" id="email" autocomplete="email" aria-describedby="err-email">
+                  <p class="err" id="err-email" role="alert" hidden></p>
                 </div>
               </div>
             </div>
 
             <div class="group">
               <h3 class="sec-title" data-i18n="sec2">Datele tale pentru angajare</h3>
-              <div id="me-fields" class="group"><div class="row two"><div class="field"><label for="p1-age">Vârsta <span class="req">*</span></label><input type="number" id="p1-age" min="18" max="75" inputmode="numeric" placeholder="Ex: 26"><p class="err" id="err-p1-age" role="alert" hidden=""></p></div><div class="field"><label for="p1-doc">Act de identitate / document <span class="req">*</span></label><select id="p1-doc"><option value="">Alege...</option><option value="Pașaport UE">Pașaport UE</option><option value="Buletin UE">Buletin UE</option><option value="Pașaport biometric (fără drept de muncă UE)">Pașaport biometric (fără drept de muncă UE)</option><option value="Alt document">Alt document</option></select><p class="err" id="err-p1-doc" role="alert" hidden=""></p></div></div><div class="field"><label for="p1-eng">Nivel de engleză <span class="req">*</span></label><select id="p1-eng"><option value="">Alege...</option><option value="Deloc">Deloc</option><option value="Începător (A1–A2)">Începător (A1–A2)</option><option value="Mediu (B1)">Mediu (B1)</option><option value="Bun / Fluent (B2+)">Bun / Fluent (B2+)</option></select><p class="err" id="err-p1-eng" role="alert" hidden=""></p></div></div>
+              <div id="me-fields" class="group"></div>
             </div>
 
             <div class="group">
               <h3 class="sec-title" data-i18n="sec3">Număr de persoane</h3>
               <div class="field">
                 <label for="count" data-i18n="countLabel">Pentru câte persoane cauți de muncă</label>
-                <select id="count"><option value="1">1 persoană</option><option value="2">2 persoane</option></select>
-                <p class="hint" data-i18n="countHint">Cel mult 2 persoane la o aplicație (nu angajăm grupuri). Completează aceleași date pentru fiecare.</p>
+                <select id="count"></select>
+                <p class="hint" data-i18n="countHint">Cel mult 2 persoane la o aplicație. Completează aceleași date pentru fiecare.</p>
               </div>
               <div id="extras" class="group"></div>
             </div>
@@ -2072,21 +1258,21 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
             <div class="group">
               <h3 class="sec-title" data-i18n="sec4">Domenii în care accepți să lucrezi (minim 2)</h3>
               <div class="boost">
-                <p id="boost-tip"><strong>Sfat:</strong> Alege <strong>cel puțin 2 domenii</strong>. Repartizarea este făcută de coordonatorii din Olanda, în funcție de posturile disponibile (nu se poate alege compania sau postul).</p>
+                <p id="boost-tip"><strong>Sfat:</strong> Alege <strong>cel puțin 2 domenii</strong> — cu cât bifezi mai multe domenii, cu atât îți găsim mai repede un post disponibil. Postul final îl stabilesc coordonatorii.</p>
                 <div class="boost-row">
-                  <span class="count" id="dom-count" aria-live="polite">Niciun domeniu bifat — alege minim 2 domenii.</span>
-                  <button type="button" class="btn ghost small" id="pick-all">Bifează toate domeniile</button>
+                  <span class="count" id="dom-count" aria-live="polite"></span>
+                  <button type="button" class="btn ghost small" id="pick-all"></button>
                 </div>
               </div>
               <fieldset class="chips" aria-describedby="err-domains">
                 <legend class="lbl" id="dom-legend">Selectează domeniile (minim 2) <span class="req">*</span></legend>
-                <div id="domain-chips" class="chips"><label class="chip"><input type="checkbox" name="domain" value="Package Sorter"><span>Package Sorter</span></label><label class="chip"><input type="checkbox" name="domain" value="Production Worker"><span>Production Worker</span></label><label class="chip"><input type="checkbox" name="domain" value="AGF"><span>AGF</span></label><label class="chip"><input type="checkbox" name="domain" value="Flowers"><span>Flowers</span></label><label class="chip"><input type="checkbox" name="domain" value="Vlees (Carne)"><span>Vlees (Carne)</span></label><label class="chip"><input type="checkbox" name="domain" value="GTB"><span>GTB</span></label><label class="chip"><input type="checkbox" name="domain" value="Depozit"><span>Depozit</span></label><label class="chip"><input type="checkbox" name="domain" value="Order Picker"><span>Order Picker</span></label><label class="chip"><input type="checkbox" name="domain" value="Heftruck"><span>Heftruck</span></label><label class="chip"><input type="checkbox" name="domain" value="Curățenie"><span>Curățenie</span></label></div>
+                <div id="domain-chips" class="chips"></div>
               </fieldset>
-              <p class="err" id="err-domains" role="alert" hidden=""></p>
+              <p class="err" id="err-domains" role="alert" hidden></p>
               <div class="row two">
                 <div class="field">
                   <label for="start" data-i18n="startLabel">Când poți începe</label>
-                  <select id="start"><option value="Imediat / cât mai curând">Imediat / cât mai curând</option><option value="În 1–2 săptămâni">În 1–2 săptămâni</option><option value="Peste 2–4 săptămâni">Peste 2–4 săptămâni</option><option value="Încă nu știu data exactă">Încă nu știu data exactă</option></select>
+                  <select id="start"></select>
                 </div>
               </div>
             </div>
@@ -2094,27 +1280,27 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
             <div class="group">
               <h3 class="sec-title" id="sec5-title">Pozele necesare <span class="req">*</span></h3>
               <p class="hint" id="photo-hint">Încarcă, trage (drag &amp; drop) sau dă click pe caseta de lipire și apasă <strong>Ctrl+V</strong>. Pozele se comprimă și se atașează automat.</p>
-              <div id="photo-slots" class="group"><div class="photos"><div class="slot" data-slot-key="p1_body"><span class="slot-n">Poză obligatorie</span><strong>Poză în picioare</strong><p>Clar, din față, de la cap până la picioare.</p><label class="file-btn">Alege fișierul<input type="file" accept="image/*" data-photo-input="p1_body" hidden=""></label><div class="paste-box" tabindex="0" data-paste-key="p1_body">Click + Ctrl+V / Cmd+V sau trage fișierul aici</div><p class="err" id="err-photo-p1_body" role="alert" hidden=""></p></div><div class="slot" data-slot-key="p1_doc"><span class="slot-n">Poză obligatorie</span><strong>Poză cu actul</strong><p>Paginile cu date și fotografie lizibile.</p><label class="file-btn">Alege fișierul<input type="file" accept="image/*" data-photo-input="p1_doc" hidden=""></label><div class="paste-box" tabindex="0" data-paste-key="p1_doc">Click + Ctrl+V / Cmd+V sau trage fișierul aici</div><p class="err" id="err-photo-p1_doc" role="alert" hidden=""></p></div></div></div>
+              <div id="photo-slots" class="group"></div>
             </div>
 
             <div class="group">
               <h3 class="sec-title" data-i18n="sec6">Limbi și mesaj</h3>
               <fieldset class="chips">
                 <legend class="lbl" data-i18n="langLegend">Limbi pe care le vorbești</legend>
-                <div id="lang-chips" class="chips"><label class="chip"><input type="checkbox" name="lang" value="Română"><span>Română</span></label><label class="chip"><input type="checkbox" name="lang" value="Engleză"><span>Engleză</span></label><label class="chip"><input type="checkbox" name="lang" value="Rusă"><span>Rusă</span></label><label class="chip"><input type="checkbox" name="lang" value="Ucraineană"><span>Ucraineană</span></label><label class="chip"><input type="checkbox" name="lang" value="Olandeză"><span>Olandeză</span></label><label class="chip"><input type="checkbox" name="lang" value="Poloneză"><span>Poloneză</span></label><label class="chip"><input type="checkbox" name="lang" value="Germană"><span>Germană</span></label></div>
+                <div id="lang-chips" class="chips"></div>
               </fieldset>
               <div class="field">
                 <label for="msg" id="lbl-msg">Mesaj pentru noi <span class="hint">(opțional)</span></label>
-                <textarea id="msg" placeholder="Menționează dacă ai permis de conducere (bonus 25 € șoferi), certificat stivuitor, bocanci cu bombeu metalic sau întrebări..."></textarea>
+                <textarea id="msg"></textarea>
               </div>
             </div>
 
             <div class="field">
               <div class="consent">
                 <input type="checkbox" id="consent" aria-describedby="err-consent">
-                <label for="consent" id="lbl-consent">Sunt de acord cu prelucrarea datelor cu caracter personal, inclusiv a pozelor atașate, pentru evaluarea aplicației și contactarea mea în legătură cu locuri de muncă în Olanda. Dacă aplic și pentru a doua persoană, am acordul acesteia. <span class="req">*</span></label>
+                <label for="consent" id="lbl-consent">Sunt de acord cu prelucrarea datelor cu caracter personal, inclusiv a pozelor atașate, pentru evaluarea aplicației și contactarea mea în legătură cu locuri de muncă în Olanda. Dacă aplic și pentru alte persoane, am acordul lor. <span class="req">*</span></label>
               </div>
-              <p class="err" id="err-consent" role="alert" hidden=""></p>
+              <p class="err" id="err-consent" role="alert" hidden></p>
             </div>
 
             <div>
@@ -2124,7 +1310,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
           </form>
         </div>
 
-        <div class="result" id="result" hidden="">
+        <div class="result" id="result" hidden>
           <h2 id="result-title" tabindex="-1" data-i18n="resTitle">Mulțumim pentru aplicare!</h2>
           <p class="warn" data-i18n="resWarn">Vă mulțumim că ați aplicat! Revenim operativ când avem un răspuns de la angajator. Apăsați butonul verde pentru a trimite direct către WhatsApp.</p>
           <div class="actions">
@@ -2139,7 +1325,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
     <p class="foot" data-i18n="footer">Adrian Holland Consult • Datele și pozele din formular sunt folosite exclusiv pentru evaluarea aplicației tale de angajare în Olanda.</p>
   </div>
 
-  <div class="modal-backdrop" id="info-note-modal" role="dialog" aria-modal="true" aria-labelledby="info-note-modal-title" hidden="">
+  <div class="modal-backdrop" id="info-note-modal" role="dialog" aria-modal="true" aria-labelledby="info-note-modal-title" hidden>
     <div class="modal-dialog" style="max-width:680px;">
       <div class="modal-top">
         <h2 id="info-note-modal-title">Notă informativă</h2>
@@ -2177,7 +1363,7 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
     </div>
   </div>
 
-  <div class="modal-backdrop" id="offer-modal" role="dialog" aria-modal="true" aria-labelledby="offer-modal-title" hidden="">
+  <div class="modal-backdrop" id="offer-modal" role="dialog" aria-modal="true" aria-labelledby="offer-modal-title" hidden>
     <div class="modal-dialog">
       <div class="modal-top">
         <h2 id="offer-modal-title">Detalii ofertă</h2>
@@ -2191,20 +1377,20 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
     </div>
   </div>
 
-  <div class="modal-backdrop" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title" hidden="">
+  <div class="modal-backdrop" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title" hidden>
     <div class="modal-dialog">
       <div class="modal-top">
         <h2 id="admin-modal-title">Panou Administrativ</h2>
         <button type="button" class="modal-close" id="admin-modal-close">Închide</button>
       </div>
-      <div class="modal-body" id="admin-modal-body"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);"><div class="admin-tabs"><button type="button" class="seg-btn active" data-admin-tab="stats">Statistici</button><button type="button" class="seg-btn " data-admin-tab="candidates">Candidați (0)</button><button type="button" class="seg-btn " data-admin-tab="offers">Oferte (10)</button></div><button type="button" class="btn small" id="adm-download-index">⬇️ Descarcă index.html</button></div><div id="admin-tab-content"><div class="admin-card"><strong>Statistici activitate (actualizate automat la accesări și aplicări)</strong><div class="stat-grid"><div class="stat-box"><div class="stat-num">0</div><div class="stat-lbl">Număr de aplicări</div></div><div class="stat-box"><div class="stat-num">1</div><div class="stat-lbl">Vizionări / accesări totale</div></div><div class="stat-box"><div class="stat-num">1</div><div class="stat-lbl">Sesiuni / vizitatori</div></div><div class="stat-box"><div class="stat-num">0</div><div class="stat-lbl">Click-uri WhatsApp</div></div></div></div><div class="admin-card"><strong>Ajustare / editare manuală statistici</strong><div class="row two"><div class="field"><label for="adm-stat-views">Vizionări / accesări totale</label><input type="number" id="adm-stat-views" min="0" value="1"></div><div class="field"><label for="adm-stat-sessions">Sesiuni / vizitatori</label><input type="number" id="adm-stat-sessions" min="0" value="1"></div></div><div class="row two"><div class="field"><label for="adm-stat-submits">Număr aplicări înregistrate</label><input type="number" id="adm-stat-submits" min="0" value="0"></div><div class="field"><label for="adm-stat-wa">Click-uri WhatsApp</label><input type="number" id="adm-stat-wa" min="0" value="0"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn small" id="adm-save-stats">Salvează statisticile</button><button type="button" class="btn small ghost" id="adm-reset-stats">Resetează la 0</button></div></div></div></div>
+      <div class="modal-body" id="admin-modal-body"></div>
     </div>
   </div>
 
   <a class="wa-float" id="wa-float" href="https://wa.me/37367132200?text=Bun%C4%83%20ziua%2C%20doresc%20informa%C8%9Bii%20despre%20locuri%20de%20munc%C4%83%20%C3%AEn%20Olanda." target="_blank" rel="noopener">
     <span>WhatsApp</span>
   </a>
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden=""></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -3497,6 +2683,21 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
 
     var adminState = { unlocked: false, tab: "stats", editingId: null, candFilterStatus: "all" };
 
+    function clearPersistedAdminUnlock() {
+      adminState.unlocked = false;
+      adminState.editingId = null;
+      try {
+        if (window.localStorage) {
+          localStorage.removeItem("ahc_nl_admin_unlocked");
+          localStorage.removeItem("ahc_nl_admin_open");
+        }
+        if (window.sessionStorage) {
+          sessionStorage.removeItem("ahc_nl_admin_unlocked");
+          sessionStorage.removeItem("ahc_nl_admin_open");
+        }
+      } catch (_) {}
+    }
+
     function openAdminModal() {
       setCornerDrawerOpen(false);
       document.getElementById("admin-modal").hidden = false;
@@ -4162,12 +3363,14 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
     try { savedTheme = (window.localStorage && localStorage.getItem("ahc_nl_theme")) || "light"; } catch (_) {}
 
     function forceCleanStartOnBoot() {
-      adminState.unlocked = false;
-      adminState.editingId = null;
+      clearPersistedAdminUnlock();
       var modals = ["admin-modal", "offer-modal", "info-note-modal"];
       modals.forEach(function (id) {
         var el = document.getElementById(id);
-        if (el) el.hidden = true;
+        if (el) {
+          el.hidden = true;
+          el.setAttribute("hidden", "");
+        }
       });
       document.body.classList.remove("modal-open");
       setCornerDrawerOpen(false);
@@ -4179,9 +3382,10 @@ details.faq-item p { margin-top: 8px; color: var(--muted); font-size: 0.89rem; }
     applyI18n();
     setActivePage("presentation", { scroll: false });
     forceCleanStartOnBoot();
+    document.addEventListener("DOMContentLoaded", forceCleanStartOnBoot);
     window.addEventListener("load", forceCleanStartOnBoot);
     window.addEventListener("pageshow", forceCleanStartOnBoot);
   })();
   </script>
-
-</body></html>
+</body>
+</html>
